@@ -182,7 +182,7 @@ SlicERP starts completely empty. A **17-step introduction** (about 10–15 minut
 
 **Requirements:** Windows 10 or 11, 64-bit. Bambu Studio or OrcaSlicer are optional.
 
-**Update:** SlicERP checks for a new version at start-up and every 6 hours. When one is out, it shows what's new and installs it with one click (download, SHA-256 check, silent install, restart) – your data stays. *Settings → Help → Check for a new version* checks right away. Versions before 1.3.1 have to install the newer installer by hand once.
+**Update:** SlicERP checks for a new version at start-up and every 6 hours. When one is out, it shows what's new and installs it with one click (download, SHA-256 check, silent install, restart) – your data stays. *Settings → Help → Check for a new version* checks right away. Versions before 1.3.1 have to install the newer installer by hand once. **Smart App Control also blocks the update from inside the program:** the new installer is unsigned, so Windows won't let it run and the update is not installed. Turn Smart App Control off as described under [Install](#install), then click *Install now* again.
 
 **Uninstall:** *Windows Settings → Apps → SlicERP*. Your data in `Documents\SlicERP` is kept, the autostart entry is removed.
 
@@ -211,7 +211,7 @@ Bambu Studio and OrcaSlicer are supported. Orders can always be entered by hand.
 No, the currency only sets the symbol and how amounts are written. Choose it under *Settings → Language & currency*.
 
 **Why the Windows warning during installation?**
-Code-signing certificates are expensive; the installer is not signed. *More info → Run anyway* installs it normally. If **Smart App Control** (Windows 11) is on, it blocks unsigned programs completely – see [Install](#install).
+Code-signing certificates are expensive; the installer is not signed. *More info → Run anyway* installs it normally. If **Smart App Control** (Windows 11) is on, it blocks unsigned programs completely – see [Install](#install). That includes updates installed from inside SlicERP.
 
 ## License
 
@@ -240,7 +240,7 @@ SlicERP is **free** – for private and commercial use, on as many PCs as you li
 
 **Installieren:** `SlicERP-Setup-x.y.z.exe` aus dem [neuesten Release](../../releases/latest) laden und doppelt anklicken. Bei der blauen Windows-Warnung auf **Weitere Informationen → Trotzdem ausführen**. Blockiert Windows 11 die Installation ohne diese Möglichkeit oder startet SlicERP danach nicht, ist **Smart App Control** eingeschaltet – es lässt nur signierte Programme zu. Ausschalten unter *Windows-Sicherheit → App- & Browsersteuerung → Einstellungen für Smart App Control → Aus*, dann erneut installieren. Ab dem Windows-11-Update vom Frühjahr 2026 lässt es sich dort danach wieder einschalten, auf älteren Ständen nur durch Zurücksetzen von Windows. Auf der ersten Seite der Einführung wählst du die Sprache.
 
-**Aktualisieren:** SlicERP sucht beim Start und alle 6 Stunden nach einer neuen Version, zeigt die Neuerungen und installiert sie auf Klick direkt aus dem Programm – deine Daten bleiben. Sofort prüfen: *Einstellungen → Hilfe → Nach neuer Version suchen*. Versionen vor 1.3.1 einmal von Hand mit dem neuen Installer aktualisieren.
+**Aktualisieren:** SlicERP sucht beim Start und alle 6 Stunden nach einer neuen Version, zeigt die Neuerungen und installiert sie auf Klick direkt aus dem Programm – deine Daten bleiben. Sofort prüfen: *Einstellungen → Hilfe → Nach neuer Version suchen*. Versionen vor 1.3.1 einmal von Hand mit dem neuen Installer aktualisieren. **Smart App Control verhindert auch das Update aus dem Programm:** Der neue Installer ist nicht signiert, Windows lässt ihn nicht laufen und das Update wird nicht installiert. Smart App Control wie unter *Installieren* beschrieben ausschalten, dann erneut auf *Jetzt installieren* klicken.
 
 **Daten:** `Dokumente\SlicERP\Data` (tägliche Sicherung in `Backups`), PDFs in `Dokumente\SlicERP\PDF`. Alles bleibt auf deinem PC.
 

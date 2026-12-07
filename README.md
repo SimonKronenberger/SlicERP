@@ -54,7 +54,9 @@ You slice as usual. When you hit **Print** in Bambu Studio or OrcaSlicer, SlicER
 | **Reports** | **Filament stock** |
 | <img src="screenshots/reports.png" alt="Reports with revenue, cash and real hourly rate"> | <img src="screenshots/inventory.png" alt="Filament stock grouped by material with spool colours"> |
 | **Order with filament slots** | **Folders for sliced files** |
-| <img src="screenshots/order.png" alt="Editing an order: printer, nozzles, build plate and filament slots with spool colours"> | <img src="screenshots/folders.png" alt="Settings: slicer and your own folders for sliced files"> |
+| <img src="screenshots/order.png" alt="Editing an order: printer, nozzles, build plate and filament slots with spool colours, add filaments from a file or remove them"> | <img src="screenshots/folders.png" alt="Settings: slicer and your own folders for sliced files"> |
+| **Paid with a filament spool** | **Troubleshooting** |
+| <img src="screenshots/payment.png" alt="Order paid with a customer's filament spool: the value of the rest is settled against the price"> | <img src="screenshots/troubleshooting.png" alt="Troubleshooting: known 3D printing problems with causes and solutions"> |
 
 ## Features at a glance
 
@@ -65,17 +67,21 @@ You slice as usual. When you hit **Print** in Bambu Studio or OrcaSlicer, SlicER
 | 🧾 **VAT for businesses** | Optional: add VAT at your rate (e.g. 19 %) on quotes, order confirmations and invoices – net, VAT and gross listed separately, with your tax / VAT number on the invoice. Off for private use and small businesses |
 | 🖨️ **Slicer integration** | Detects *Print* and sliced exports (`.gcode.3mf`, `.gcode`) from Bambu Studio and OrcaSlicer and turns them into orders |
 | 📋 **Bambu Lab presets** | All current Bambu Lab printers from A1 mini to H2D, X2D and the toolchangers P3C (7 tools) and H3C (9 tools) with slicer ID, print head and power draw guide values per material from the Bambu Lab Wiki |
-| 📄 **PDF documents** | Quote, order confirmation, invoice and an internal calculation sheet with your sender details |
+| 📄 **PDF documents** | Quote, order confirmation, invoice and an internal calculation sheet with your sender details – optionally on **your own letterhead** (PDF, JPG or PNG) |
+| 🏷️ **Discounts** | Per order in percent or as an amount, shown as its own line on quote and invoice |
+| 🧶 **Customer spools & payment with a spool** | Keep your own and third-party spools apart (names up to you). Optional: a customer orders a spool, you print with it and keep the rest – its value is settled against the price |
+| 📡 **Bambu AMS (optional)** | Reads what is loaded in the AMS of a Bambu Lab printer on your network and compares it with the order – read only |
 | 🧵 **Filament stock** | Brand, material and product line picked from the Bambu Studio presets; spool colours from the manufacturer palettes with a colour dot everywhere; reserved for open orders, booked out when printed |
 | 🔩 **Parts stock** | Magnets, threaded inserts, screws, packaging – with stock, pack prices and restock links |
 | ⚠️ **Warnings that lead somewhere** | Low stock, missing prices, nozzle due for replacement – tap the warning and you land exactly where you need to act |
-| ⏱️ **Wear tracking** | Hour counters for every nozzle and build plate, warning at 90 %, “replacement due” at the limit |
+| ⏱️ **Wear tracking** | Hour counters for every nozzle and build plate, warning at 90 %, “replacement due” at the limit, reset after a replacement with guide values per type and abrasive hours shown separately |
 | ❌ **Failed prints** | Record filament and minutes lost – booked out of stock and counted in the reports |
+| 🛠️ **Troubleshooting** | Pick the cause of a failed print (warping, stringing, clogged nozzle, layer shift, spaghetti, wet filament and 20+ more) and get causes and solutions |
 | 👥 **Customers** | Created automatically from your orders, with address for the documents and revenue per customer |
-| 📊 **Reports** | Revenue, cash left over, profit after wage and machine, real hourly rate, failed print costs, printer payback |
+| 📊 **Reports** | Revenue, cash left over, profit after wage and machine, real hourly rate, failed print costs by cause, yearly filament consumption in grams, printer payback |
 | 🗄️ **Year-end closing** | Moves completed orders of a year to an archive – the list stays tidy, the reports keep counting them |
 | 🌍 **English & German** | Switch language any time; dates follow your Windows region (MM/DD/YYYY in the US); 24 common currencies to choose from – € $ £ CHF, CA$ A$ NZ$, zł Kč Ft lei kr, ₺ ¥ CN¥ ₩ ₹ S$ HK$ R$ MX$ R (yen, won and forint without cents) |
-| 🔒 **Local & private** | Everything is stored on your PC with daily backups. No account, no cloud, no tracking |
+| 🔒 **Local & private** | Everything is stored on your PC with daily backups – or in a folder of your choice (e.g. OneDrive, Dropbox, a network drive) to work on several PCs. No account, no tracking |
 
 ## How an order flows
 
@@ -99,14 +105,16 @@ You choose whether stock is booked out at **Paid** or already at **Order** (hand
 
 | Cost | Formula |
 |---|---|
-| Material | grams × price per kg of each filament (price per kg comes from what you paid per purchase, e.g. a 4-pack) |
+| Material | grams × price per kg of each filament (price per kg comes from what you paid per purchase, e.g. a 4-pack); filament from a third-party spool costs nothing |
 | Power | print time × printer power draw for the material class × electricity price |
-| Machine | print time × machine rate, where machine rate = (purchase price + accessories) ÷ service life + maintenance per hour |
+| Machine | print time × machine rate, where machine rate = (purchase price + accessories) ÷ service life + maintenance per hour – or, optionally per printer, the full method: depreciation from replacement value, interest, rent, base fee, maintenance, tools and consumables per year ÷ machine running time |
 | Waste | surcharge per material class (e.g. PLA 5 %, ASA/ABS 12 %) on material, power and machine |
 | Labour | (setup minutes × number of plates + post-processing minutes) × hourly wage, plus design hours × design rate |
 | Extras | bought-in parts at purchase price |
 
-**Suggested price** = (cost without extras) × (1 + markup) + extras with their own markup, rounded up to your step (e.g. 0.50) and never below your minimum price. If the minimum price applies, the order still shows the value calculated after markup. Shipping is added on top. You can always enter an agreed price instead.
+**Suggested price** = (cost without extras) × (1 + markup) + extras with their own markup, rounded up to your step (e.g. 0.50) and never below your minimum price. If the minimum price applies, the order still shows the value calculated after markup. Shipping is added on top. A **discount** (percent or amount) is taken off the suggested price and shown as its own line. You can always enter an agreed price instead.
+
+**Paid with a filament spool (optional, *Settings → Filament manager*):** a customer orders or supplies a spool, you print the order with it and keep the rest. Pick the spool and its price under *Payment* in the order: the value of what is left is settled against the price (its own line on quote and invoice) and counts as income. The spool stays third-party until the order is paid, then it is yours.
 
 **VAT (optional):** all prices in the program are net. Turn on *Settings → VAT* for commercial use and quotes, order confirmations and invoices list the net total, the VAT and the gross total. Paid orders keep the rate they were invoiced with; reports stay net.
 
@@ -120,7 +128,7 @@ While SlicERP is running it recognises:
 - **Exports** – a `.gcode.3mf` or `.gcode` saved to your Downloads folder, the slicer's export folder or **a folder of your choice** – e.g. company data on a second hard drive or a network drive: add it under *Settings → Folders for sliced files*. It is watched including all subfolders, *Import* opens there, and if the drive is missing for a while it is picked up again as soon as it is back.
 - **Manual import** – *Orders → Import* and pick any sliced file.
 
-Taken over automatically: part name, **printer** (by its slicer ID), **filaments with grams** (merged per material, as many as the printer can run at once), **print time** and **number of plates**. Anything ambiguous is shown as a hint at the top of the order.
+Taken over automatically: part name, **printer** (by its slicer ID), **filaments with grams** (merged per material, as many as the printer can run at once), **print time** and **number of plates**. Anything ambiguous is shown as a hint at the top of the order. Spools are picked from the ones you have by matching colour – **SlicERP never creates spools on its own**. In an order, *+ From file* adds the filaments of another sliced file (e.g. a second plate), and filaments can be removed again.
 
 From an order you can **open the project in your slicer** again or show it in Explorer. The button in the order list starts your slicer of choice.
 
@@ -134,7 +142,9 @@ From an order you can **open the project in your slicer** again or show it in Ex
 - **Machine rate per hour** from purchase price, accessories, expected service life and maintenance.
 - **Power draw per material class** (PLA, PETG, ASA/ABS, TPU). Choosing a Bambu Lab model fills in guide values from the [Bambu Lab Wiki](https://wiki.bambulab.com/en/general/power-consumption), labelled with their source; values Bambu Lab doesn't list are derived and marked. Measure with a plug-in power meter for exact costs.
 - **Nozzles** (0.2–0.8 mm, hardened / stainless / brass) and **build plates** (Textured PEI, Smooth PEI, Cool Plate, SuperTack, Engineering, High Temp) each with their own hour counter and replacement limit. Retire old parts instead of deleting them so old orders stay correct.
-- Sold a printer? Enter the sale price – it stays in old orders and counts towards its payback.
+- **Bambu AMS (optional):** enter IP address, serial number and access code of a Bambu Lab printer. SlicERP then reads which spools are loaded in the AMS (read only, nothing is controlled), compares them with the order (*Compare with AMS*) and notes the AMS slot per filament on import. The access code is stored encrypted on this PC only.
+- **Wear reset:** reset a counter after replacing a nozzle or plate, the history is kept. Guide values per type – abrasive filament (CF, GF, glow, metal, wood …) wears nozzles much faster, so abrasive hours are shown separately.
+- Sold a printer? Enter the sale price – it stays in old orders and counts towards its payback, but no longer appears when planning new orders. SlicERP asks before saving and warns about open orders on that printer.
 
 ## Filament and parts stock
 
@@ -143,6 +153,9 @@ From an order you can **open the project in your slicer** again or show it in Ex
 - **Colour palettes:** choose each spool's colour from the manufacturer's palette – Bambu Lab with the official colour codes shipped with Bambu Studio, other brands (SUNLU, Polymaker, eSUN, Overture, ELEGOO, Prusament …) from the open [SpoolmanDB](https://github.com/Donkie/SpoolmanDB). Or enter your own hex code. The colour shows as a dot in the stock list, on every spool, in the spool picker and on each filament slot of an order.
 - **Free stock** = what is left after all accepted orders. Drops below your minimum → appears under **Restock** with a one-click link to the shop.
 - **Bought-in parts (extras)** with pack price, pieces per pack, optional stock and minimum – reserved and booked out like filament.
+- **Print parameters** per filament: manufacturer values from the Bambu Studio profiles (nozzle and bed temperature, flow, max. volumetric speed, fan, drying), overridable with your own calibration.
+- **Own and third-party spools (optional):** *Settings → Filament manager*, name both groups as you like (e.g. “customer spools”). Third-party spools are listed separately, don't count towards stock and are only used when you pick them.
+- **Yearly consumption** in grams per material, also shown on each filament; third-party filament is counted separately.
 - Weigh a spool now and then, subtract the empty spool, enter the rest – done.
 
 ## Documents (PDF)
@@ -156,6 +169,8 @@ From an order you can **open the project in your slicer** again or show it in Ex
 
 Your sender name, contact details, footer note and the customer's address are filled in automatically. PDFs are saved to `Documents\SlicERP\PDF` and open immediately. Documents follow the language you selected (English or German).
 
+**Your own letterhead:** *Settings → Letterhead* – a PDF, JPG or PNG in A4 for all documents or one each for quote, order confirmation and invoice. A two-page PDF uses page 2 for following pages; top and bottom margins are adjustable.
+
 ## Reports
 
 Pick *All time* or a single year:
@@ -163,7 +178,8 @@ Pick *All time* or a single year:
 - Revenue, cash costs, **left in the till**, profit after wage and machine
 - Working hours and **real hourly rate**
 - Value of open quotes and open orders
-- **Failed prints**: count, filament and print time lost, cost
+- **Failed prints**: count, filament and print time lost, cost, and how often each cause occurred
+- **Filament consumption** per year and material in grams, third-party spools separately
 - **Wear** of every active nozzle and build plate
 - **Printer payback**: invested vs. earned per printer and for all printers together
 
@@ -177,7 +193,7 @@ SlicERP starts completely empty. A **17-step introduction** (about 10–15 minut
 2. Double-click it. Windows SmartScreen may show *“Windows protected your PC”* because the installer is not code-signed – click **More info → Run anyway**.
 
    If Windows 11 blocks it instead with no way to continue, or SlicERP won't start afterwards, **Smart App Control** is switched on – it only allows signed programs. Turn it off under *Windows Security → App & browser control → Smart App Control settings → Off*, then install again. On Windows 11 with the update from spring 2026 or later you can switch it back on there after installing; on older versions it can only be turned on again by resetting Windows.
-3. SlicERP installs for your user (no admin rights needed), creates a desktop and Start menu shortcut and starts.
+3. Choose the install folder (the suggestion is usually fine). SlicERP installs for your user (no admin rights needed), creates a desktop and Start menu shortcut and starts.
 4. Pick **English** on the first page of the introduction.
 
 **Requirements:** Windows 10 or 11, 64-bit. Bambu Studio or OrcaSlicer are optional.
@@ -196,10 +212,15 @@ SlicERP starts completely empty. A **17-step introduction** (about 10–15 minut
 
 If your Documents folder is synced by OneDrive, your data is backed up with it. You can also export and load a backup file under *Settings → Data*.
 
+**Another location or several PCs:** *Settings → Storage location → Choose another folder*, e.g. in OneDrive, Dropbox, Google Drive, Nextcloud or on a network drive. Data, PDFs, backups and letterheads move along. On a second PC install SlicERP and pick the same folder – both then work with the same data (don't edit on two PCs at the same time).
+
 ## FAQ
 
 **Does SlicERP send data anywhere?**
 No. It needs no account and no internet connection. Only product links you enter open in your browser.
+
+**Can I use SlicERP on two PCs?**
+Yes – put your data in a shared folder under *Settings → Storage location* and pick the same folder on the second PC. Just don't edit on both at the same time.
 
 **Is there a Mac or iPhone version?**
 Not at the moment – Windows only.
@@ -231,18 +252,25 @@ SlicERP is **free** – for private and commercial use, on as many PCs as you li
 - **Mehrwertsteuer für Gewerbliche:** wahlweise mit eigenem Steuersatz (z. B. 19 %) auf Angebot, Auftragsbestätigung und Rechnung – netto, MwSt. und brutto getrennt ausgewiesen, Steuernummer bzw. USt-IdNr. auf der Rechnung. Für privat und Kleinunternehmer einfach aus lassen.
 - **Slicer-Anbindung:** Drückst du in Bambu Studio oder OrcaSlicer auf *Drucken* oder exportierst eine geslicte Datei, fragt SlicERP „Als neuen Auftrag übernehmen?“ – Drucker, Filamente mit Gramm und Druckzeit sind schon eingetragen. Liegen deine Exporte woanders (z. B. Firmendaten auf einer zweiten Festplatte oder einem Netzlaufwerk), wählst du den Ordner unter *Einstellungen → Ordner für geslicte Dateien* – er wird samt Unterordnern überwacht.
 - **Vorlagen für alle aktuellen Bambu-Lab-Drucker** (A1 mini bis H2D und X2D, dazu die Werkzeugwechsler P3C mit 7 und H3C mit 9 Werkzeugen) mit Kennung, Druckkopf und Strom-Richtwerten je Material aus dem Bambu Lab Wiki (mit Quellenangabe), AMS-Unterstützung.
-- **PDF-Dokumente:** Angebot, Auftragsbestätigung, Rechnung und interne Kalkulation.
+- **PDF-Dokumente:** Angebot, Auftragsbestätigung, Rechnung und interne Kalkulation, auf Wunsch auf **eigenem Briefpapier** (PDF, JPG oder PNG, für alle Dokumente oder je Dokument eigenes).
+- **Rabatte** je Auftrag in Prozent oder als Betrag, als eigene Zeile auf Angebot und Rechnung.
+- **Bezahlung mit Filamentrolle** (optional): Der Kunde bestellt oder stellt eine Rolle, du druckst damit und behältst den Rest. Der Wert des Rests wird mit dem Preis verrechnet. Eigene und fremde Rollen (z. B. „Kundenrollen“) lassen sich getrennt führen, fremdes Filament kostet in der Kalkulation nichts.
+- **Bambu-AMS** (optional): SlicERP liest aus, welche Spulen im AMS eines Bambu-Lab-Druckers im Heimnetz stecken, und gleicht sie mit dem Auftrag ab – nur lesend.
+- **Speicherort frei wählbar:** Daten z. B. in OneDrive, Dropbox oder auf einem Netzlaufwerk, damit mehrere PCs mit denselben Daten arbeiten.
 - **Lager:** Filamentsorten mit einzelnen Spulen, Zukaufteile, Reservierung für offene Aufträge, Nachkauf-Warnungen mit Link zum Shop.
 - **Filament-Bibliothek:** Hersteller, Material und Sorte wie in Bambu Studio zur Auswahl. Die Spulenfarbe kommt aus der Farbpalette des Herstellers (Bambu Lab mit den offiziellen Farbcodes aus Bambu Studio, andere Hersteller aus SpoolmanDB) und erscheint als Farbpunkt im Lager, an jeder Spule, in der Spulenauswahl und an jedem Filament-Slot im Auftrag.
-- **Verschleiß:** Stundenzähler für jede Düse und Druckplatte mit Wechsel-Warnung.
+- **Verschleiß:** Stundenzähler für jede Düse und Druckplatte mit Wechsel-Warnung, Zurücksetzen nach dem Tausch mit Richtwerten je Typ, abrasive Stunden extra.
+- **Fehlerhilfe:** Beim Fehldruck die Ursache wählen (Warping, Stringing, verstopfte Düse, Layer Shift, Spaghetti, feuchtes Filament und über 20 weitere) und Ursachen und Lösungen sehen.
+- **Druckparameter je Filament** aus den Bambu-Studio-Profilen, mit eigener Kalibrierung überschreibbar. **Jahresverbrauch** in Gramm je Material.
+- **Filamente im Auftrag** wieder entfernen oder mit *+ Aus Datei* aus einer weiteren geslicten Datei dazunehmen. Rollen werden nach Farbe gewählt, **nie automatisch angelegt**. Verkaufte Drucker stehen beim Planen nicht mehr zur Wahl.
 - **Fehldrucke** erfassen, **Kunden** automatisch aus Aufträgen, **Auswertung** mit Umsatz, was in der Kasse bleibt, echtem Stundenlohn und ob sich dein Drucker schon bezahlt gemacht hat, **Jahresabschluss** mit Archiv.
 - **Einführung in 17 Schritten** erklärt beim ersten Start jede Einstellung, danach ist alles einsatzbereit.
 
-**Installieren:** `SlicERP-Setup-x.y.z.exe` aus dem [neuesten Release](../../releases/latest) laden und doppelt anklicken. Bei der blauen Windows-Warnung auf **Weitere Informationen → Trotzdem ausführen**. Blockiert Windows 11 die Installation ohne diese Möglichkeit oder startet SlicERP danach nicht, ist **Smart App Control** eingeschaltet – es lässt nur signierte Programme zu. Ausschalten unter *Windows-Sicherheit → App- & Browsersteuerung → Einstellungen für Smart App Control → Aus*, dann erneut installieren. Ab dem Windows-11-Update vom Frühjahr 2026 lässt es sich dort danach wieder einschalten, auf älteren Ständen nur durch Zurücksetzen von Windows. Auf der ersten Seite der Einführung wählst du die Sprache.
+**Installieren:** `SlicERP-Setup-x.y.z.exe` aus dem [neuesten Release](../../releases/latest) laden und doppelt anklicken. Bei der blauen Windows-Warnung auf **Weitere Informationen → Trotzdem ausführen**. Blockiert Windows 11 die Installation ohne diese Möglichkeit oder startet SlicERP danach nicht, ist **Smart App Control** eingeschaltet – es lässt nur signierte Programme zu. Ausschalten unter *Windows-Sicherheit → App- & Browsersteuerung → Einstellungen für Smart App Control → Aus*, dann erneut installieren. Ab dem Windows-11-Update vom Frühjahr 2026 lässt es sich dort danach wieder einschalten, auf älteren Ständen nur durch Zurücksetzen von Windows. Der Installer fragt nach dem Ordner. Auf der ersten Seite der Einführung wählst du die Sprache.
 
 **Aktualisieren:** SlicERP sucht beim Start und alle 6 Stunden nach einer neuen Version, zeigt die Neuerungen und installiert sie auf Klick direkt aus dem Programm – deine Daten bleiben. Sofort prüfen: *Einstellungen → Hilfe → Nach neuer Version suchen*. Versionen vor 1.3.1 einmal von Hand mit dem neuen Installer aktualisieren. **Smart App Control verhindert auch das Update aus dem Programm:** Der neue Installer ist nicht signiert, Windows lässt ihn nicht laufen und das Update wird nicht installiert. Smart App Control wie unter *Installieren* beschrieben ausschalten, dann erneut auf *Jetzt installieren* klicken.
 
-**Daten:** `Dokumente\SlicERP\Data` (tägliche Sicherung in `Backups`), PDFs in `Dokumente\SlicERP\PDF`. Alles bleibt auf deinem PC.
+**Daten:** `Dokumente\SlicERP\Data` (tägliche Sicherung in `Backups`), PDFs in `Dokumente\SlicERP\PDF`. Anderer Ort, z. B. ein Cloud-Ordner für mehrere PCs: *Einstellungen → Speicherort*. Nicht gleichzeitig auf zwei PCs bearbeiten.
 
 **Währung:** 24 gängige Währungen zur Auswahl (Euro, Dollar, Pfund, Franken, Kronen, Złoty, Yen …) unter *Einstellungen → Sprache & Währung*. Es wird nichts umgerechnet, nur Zeichen und Schreibweise ändern sich.
 

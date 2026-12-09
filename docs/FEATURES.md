@@ -1,0 +1,107 @@
+# SlicERP – how it works
+
+[Back to the overview](../README.md)
+
+## How an order flows
+
+```
+Quote  ──►  Order  ──►  Paid
+  │           │
+  └──► Declined          Own use (printed for yourself)
+```
+
+| Status | What happens |
+|---|---|
+| **Quote** | Only calculated. Nothing is reserved. Create the quote PDF. |
+| **Order** | The customer said yes. Filament and parts are reserved, so “free stock” already accounts for them. |
+| **Paid** | Money is in. Filament and parts are booked out of stock, nozzle and plate get the print hours, and all figures are **locked** – later price changes never alter old orders. |
+| **Declined** | Counts nowhere, reservations are released. |
+| **Own use** | Booked out and counted in wear, but not in revenue. |
+
+You choose whether stock is booked out at **Paid** or already at **Order** (handy if you print right away). Setting an order back books everything back.
+
+## How the price is calculated
+
+| Cost | Formula |
+|---|---|
+| Material | grams × price per kg of each filament (price per kg comes from what you paid per purchase, e.g. a 4-pack); filament from a third-party spool costs nothing |
+| Power | print time × printer power draw for the material class × electricity price |
+| Machine | print time × machine rate, where machine rate = (purchase price + accessories) ÷ service life + maintenance per hour – or, optionally per printer, the full method: depreciation from replacement value, interest, rent, base fee, maintenance, tools and consumables per year ÷ machine running time |
+| Waste | surcharge per material class (e.g. PLA 5 %, ASA/ABS 12 %) on material, power and machine |
+| Labour | (setup minutes × number of plates + post-processing minutes) × hourly wage, plus design hours × design rate |
+| Extras | bought-in parts at purchase price |
+
+**Suggested price** = (cost without extras) × (1 + markup) + extras with their own markup, rounded up to your step (e.g. 0.50) and never below your minimum price. If the minimum price applies, the order still shows the value calculated after markup. Shipping is added on top. A **discount** (percent or amount) is taken off the suggested price and shown as its own line. You can always enter an agreed price instead.
+
+**Paid with a filament spool (optional, *Settings → Filament manager*):** a customer orders or supplies a spool, you print the order with it and keep the rest. Pick the spool and its price under *Payment* in the order: the value of what is left is settled against the price (its own line on quote and invoice) and counts as income. The spool stays third-party until the order is paid, then it is yours.
+
+**VAT (optional):** all prices in the program are net. Turn on *Settings → VAT* for commercial use and quotes, order confirmations and invoices list the net total, the VAT and the gross total. Paid orders keep the rate they were invoiced with; reports stay net.
+
+Every order also shows **what it really earns**: cash left over after material, power, extras and shipping; profit after your wage and machine wear; your **real hourly rate**; and the **break-even price** below which you lose money.
+
+## Slicer integration (Bambu Studio & OrcaSlicer)
+
+While SlicERP is running it recognises:
+
+- **Print** – when you send a plate to the printer, the slicer drops the sliced file into its working folder. SlicERP picks it up and asks whether to create an order.
+- **Exports** – a `.gcode.3mf` or `.gcode` saved to your Downloads folder, the slicer's export folder or **a folder of your choice** – e.g. company data on a second hard drive or a network drive: add it under *Settings → Folders for sliced files*. It is watched including all subfolders, *Import* opens there, and if the drive is missing for a while it is picked up again as soon as it is back.
+- **Manual import** – *Orders → Import* and pick any sliced file.
+
+Taken over automatically: part name, **printer** (by its slicer ID), **filaments with grams** (merged per material, as many as the printer can run at once), **print time** and **number of plates**. Anything ambiguous is shown as a hint at the top of the order. Spools are picked from the ones you have by matching colour – **SlicERP never creates spools on its own**. In an order, *+ From file* adds the filaments of another sliced file (e.g. a second plate), and filaments can be removed again.
+
+From an order you can **open the project in your slicer** again or show it in Explorer. The button in the order list starts your slicer of choice.
+
+**Companion mode:** turn on *Settings → Companion → Start with the slicer* and SlicERP starts invisibly with Windows, waits in the tray next to the clock and opens together with Bambu Studio or OrcaSlicer – so no print is ever missed.
+
+## Printers, nozzles and build plates
+
+- **Presets** for Bambu Lab A1 mini, A1, A2L, P1P, P1S, P2S, P3C, X1, X1 Carbon, X1E, X2D, H2S, H2D, H2D Pro, H2C and H3C – or set up any other printer by hand.
+- **AMS support:** 0–4 AMS units plus a second nozzle decide how many filaments an order can use (e.g. X2D with one AMS: 5 at once).
+- **Toolchangers:** P3C and H3C have their own nozzle and filament per tool (7 and 9 tools). Pick *Print head → Toolchanger* and the number of tools (2–12) for other machines; the order then shows one nozzle per tool.
+- **Machine rate per hour** from purchase price, accessories, expected service life and maintenance.
+- **Power draw per material class** (PLA, PETG, ASA/ABS, TPU). Choosing a Bambu Lab model fills in guide values from the [Bambu Lab Wiki](https://wiki.bambulab.com/en/general/power-consumption), labelled with their source; values Bambu Lab doesn't list are derived and marked. Measure with a plug-in power meter for exact costs.
+- **Nozzles** (0.2–0.8 mm, hardened / stainless / brass) and **build plates** (Textured PEI, Smooth PEI, Cool Plate, SuperTack, Engineering, High Temp) each with their own hour counter and replacement limit. Retire old parts instead of deleting them so old orders stay correct.
+- **Bambu AMS (optional):** enter IP address, serial number and access code of a Bambu Lab printer. SlicERP then reads which spools are loaded in the AMS (read only, nothing is controlled), compares them with the order (*Compare with AMS*) and notes the AMS slot per filament on import. The access code is stored encrypted on this PC only.
+- **Wear reset:** reset a counter after replacing a nozzle or plate, the history is kept. Guide values per type – abrasive filament (CF, GF, glow, metal, wood …) wears nozzles much faster, so abrasive hours are shown separately.
+- Sold a printer? Enter the sale price – it stays in old orders and counts towards its payback, but no longer appears when planning new orders. SlicERP asks before saving and warns about open orders on that printer.
+
+## Filament and parts stock
+
+- One entry per **filament type** with brand, class, price per purchase and product link; below it the **spools** on your shelf with colour and remaining weight.
+- **Filament library:** pick the brand (31 brands from Bambu Studio), the material (PLA, PETG, ABS, ASA, TPU, PA-CF …) and the product line (e.g. PLA Matte, PLA+ 2.0). The name follows the Bambu Studio profile name, so slicer imports recognise the filament, and the cost class is set automatically.
+- **Colour palettes:** choose each spool's colour from the manufacturer's palette – Bambu Lab with the official colour codes shipped with Bambu Studio, other brands (SUNLU, Polymaker, eSUN, Overture, ELEGOO, Prusament …) from the open [SpoolmanDB](https://github.com/Donkie/SpoolmanDB). Or enter your own hex code. The colour shows as a dot in the stock list, on every spool, in the spool picker and on each filament slot of an order.
+- **Free stock** = what is left after all accepted orders. Drops below your minimum → appears under **Restock** with a one-click link to the shop.
+- **Bought-in parts (extras)** with pack price, pieces per pack, optional stock and minimum – reserved and booked out like filament.
+- **Print parameters** per filament: manufacturer values from the Bambu Studio profiles (nozzle and bed temperature, flow, max. volumetric speed, fan, drying), overridable with your own calibration.
+- **Own and third-party spools (optional):** *Settings → Filament manager*, name both groups as you like (e.g. “customer spools”). Third-party spools are listed separately, don't count towards stock and are only used when you pick them.
+- **Yearly consumption** in grams per material, also shown on each filament; third-party filament is counted separately.
+- Weigh a spool now and then, subtract the empty spool, enter the rest – done.
+
+## Documents (PDF)
+
+| Document | Number | Contents |
+|---|---|---|
+| Quote | Q-… | Items, total, “valid until” |
+| Order confirmation | OC-… | Confirms the accepted order |
+| Invoice | INV-… | Payment term, payment details, optional VAT with net / VAT / gross and your tax number, optional tax note |
+| Calculation (internal) | C-… | The complete breakdown – just for you |
+
+Your sender name, contact details, footer note and the customer's address are filled in automatically. PDFs are saved to `Documents\SlicERP\PDF` and open immediately. Documents follow the language you selected (English or German).
+
+**Your own letterhead:** *Settings → Letterhead* – a PDF, JPG or PNG in A4 for all documents or one each for quote, order confirmation and invoice. A two-page PDF uses page 2 for following pages; top and bottom margins are adjustable.
+
+## Reports
+
+Pick *All time* or a single year:
+
+- Revenue, cash costs, **left in the till**, profit after wage and machine
+- Working hours and **real hourly rate**
+- Value of open quotes and open orders
+- **Failed prints**: count, filament and print time lost, cost, and how often each cause occurred
+- **Filament consumption** per year and material in grams, third-party spools separately
+- **Wear** of every active nozzle and build plate
+- **Printer payback**: invested vs. earned per printer and for all printers together
+
+## Guided setup
+
+SlicERP starts completely empty. A step-by-step **introduction** (about 10–15 minutes) walks you through everything and explains each setting in plain language: language and currency, your sender details, deadlines and payment, hourly rates, markup and minimum price (with a live example), waste surcharges, stock rules, your printer (with presets), nozzles and plates, filament, extras, the slicer connection, and how orders flow from quote to invoice. At the end a checklist shows what is still missing. You can pause with *Later* and restart it any time from *Settings → Help*.

@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Fragment, useEffect } from 'react';
 
 import AppTabs from '@/components/app-tabs';
-import { DatenProblem } from '@/components/daten-schutz';
+import { DatenProblem, NurLesenLeiste } from '@/components/daten-schutz';
 import { DesktopBridge } from '@/components/desktop-bridge';
 import { Einfuehrung } from '@/components/einfuehrung';
 import { UpdateHinweis } from '@/components/update-hinweis';
@@ -35,6 +35,7 @@ export default function RootLayout() {
         <Einfuehrung />
         <UpdateHinweis />
         <DatenProblem />
+        <NurLesenLeiste />
       </Fragment>
     </ThemeProvider>
   );

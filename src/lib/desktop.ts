@@ -28,6 +28,13 @@ export interface DesktopApi {
   onFassungen?: (cb: () => void) => () => void;
   /** Andere PCs, auf denen SlicERP gerade offen ist */
   anderePcs?: () => Promise<{ pc: string; puls: string }[]>;
+  /** Name des PCs, der gerade bearbeitet (dann hier nur lesen), sonst null (ab 1.4.2) */
+  sperre?: () => Promise<string | null>;
+  sperreUebernehmen?: () => Promise<string | null>;
+  onSperre?: (cb: (pc: string | null) => void) => () => void;
+  /** Schnittstelle für andere Programme (nur lesen, nur dieser PC) */
+  api?: () => Promise<{ an: boolean; token: string; port: number }>;
+  setApi?: (an: boolean) => Promise<{ an: boolean; token: string; port: number }>;
   /** Textdatei (CSV, XML) im PDF-Ordner bzw. Unterordner speichern */
   saveText?: (ordner: string, name: string, text: string, oeffnen?: boolean) => Promise<string>;
   writeData: (json: string) => Promise<void>;
@@ -83,6 +90,9 @@ export interface DesktopApi {
 
   /** Updates aus GitHub (nur öffentliche Fassung; fehlt in älteren Programmversionen) */
   updateAktiv?: () => Promise<boolean>;
+  /** Automatische Update-Suche an/aus (ab 1.4.2), je PC */
+  updateAuto?: () => Promise<boolean>;
+  setUpdateAuto?: (an: boolean) => Promise<boolean>;
   updatePruefen?: () => Promise<UpdateInfo | null>;
   updateLetztes?: () => Promise<UpdateInfo | null>;
   /** Lädt herunter, prüft und startet den Installer; das Programm beendet sich danach und startet neu */

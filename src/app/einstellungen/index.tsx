@@ -21,6 +21,7 @@ import { desktop } from '@/lib/desktop';
 import { useEinfuehrung, WEITERGABE } from '@/lib/edition';
 import { anzeige, cur, SPRACHEN, tr, waehrungOptionen, type Sprache } from '@/lib/i18n';
 import { seedData } from '@/lib/seed';
+import { ProgrammOptionen } from '@/components/programm-optionen';
 import { auftragsJahr, dataOf, erledigt, today, useStore } from '@/lib/store';
 import { ABBUCHEN_BEI, KLASSEN, SLICER, SLICER_NAME, type AbbuchenBei, type Data, type Slicer } from '@/lib/types';
 
@@ -320,6 +321,7 @@ export default function Einstellungen() {
               onPress={nachUpdateSuchen}
             />
           ) : null}
+          <ProgrammOptionen oeffentlich={WEITERGABE} />
           {desktop?.fehlerLog ? (
             <Row
               label={tr('Fehlerprotokoll zeigen', 'Show error log')}

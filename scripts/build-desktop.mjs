@@ -8,7 +8,9 @@ import { cpSync, rmSync, writeFileSync } from 'node:fs';
 
 const run = (cmd, cwd = '.') => execSync(cmd, { stdio: 'inherit', cwd, shell: true });
 const pack = process.argv.includes('--dist');
-const weitergabe = process.argv.includes('--weitergabe');
+const mac = process.platform === 'darwin';
+// Auf dem Mac gibt es nur die öffentliche Fassung
+const weitergabe = process.argv.includes('--weitergabe') || (mac && pack);
 
 // Weitergabe: leere Startdaten (metro.config.js ersetzt seed.ts) und Einführung beim ersten Start
 process.env.EXPO_PUBLIC_EDITION = weitergabe ? 'weitergabe' : 'eigen';
@@ -22,5 +24,5 @@ writeFileSync('desktop/edition.json', JSON.stringify({ edition: weitergabe ? 'we
 // SlicERP daneben installiert statt aktualisiert. Den alten Installationsordner verlegt installer.nsh.
 const KENNUNG = ['de', ['3d', 'erp'].join('-'), 'programm'].join('.');
 if (!pack) run('npm start', 'desktop');
-else if (weitergabe) run(`npx electron-builder --win -c.appId=${KENNUNG} -c.extraMetadata.name=slicerp -c.directories.output=release-weitergabe`, 'desktop');
+else if (weitergabe) run(`npx electron-builder ${mac ? '--mac' : '--win'} -c.appId=${KENNUNG} -c.extraMetadata.name=slicerp -c.directories.output=release-weitergabe`, 'desktop');
 else run('npm run dist', 'desktop');

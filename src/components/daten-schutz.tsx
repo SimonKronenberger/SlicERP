@@ -82,6 +82,41 @@ export function DatenProblem() {
   );
 }
 
+/** Leiste unten, solange ein anderer PC bearbeitet */
+export function NurLesenLeiste() {
+  const pc = useDatenStatus((s) => s.nurLesen);
+  if (!pc) return null;
+  return (
+    <View style={{ position: 'absolute', left: S.lg, right: S.lg, bottom: S.lg, zIndex: 900, backgroundColor: C.bg, borderRadius: 14, padding: S.md, gap: S.sm }}>
+      <Banner
+        tone="info"
+        text={tr(
+          `Nur lesen: ${pc} bearbeitet gerade. Änderungen werden hier nicht gespeichert.`,
+          `Read only: ${pc} is editing. Changes are not saved here.`,
+        )}
+      />
+      <ButtonRow>
+        <Button
+          title={tr('Bearbeitung übernehmen', 'Take over editing')}
+          kind="secondary"
+          small
+          onPress={() =>
+            confirm(
+              tr('Bearbeitung übernehmen?', 'Take over editing?'),
+              tr(`${pc} kann dann nur noch lesen. Warte vorher, bis dort alles gespeichert und synchronisiert ist.`, `${pc} will become read only. Make sure everything there is saved and synced first.`),
+              async () => {
+                await desktop!.sperreUebernehmen!();
+                neuLaden();
+              },
+              tr('Übernehmen', 'Take over'),
+            )
+          }
+        />
+      </ButtonRow>
+    </View>
+  );
+}
+
 /** Hinweise oben in der Auftragsliste: Speicherfehler, zweite Fassungen, anderer PC */
 export function DatenHinweise() {
   const speicherFehler = useDatenStatus((s) => s.speicherFehler);

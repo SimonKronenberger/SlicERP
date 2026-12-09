@@ -9,7 +9,8 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const APP_DIR = path.join(__dirname, 'app');
-const ONEDRIVE = process.env.OneDrive || path.join(os.homedir(), 'OneDrive');
+const MAC = process.platform === 'darwin';
+const ONEDRIVE = process.env.OneDrive || (MAC ? path.join(os.homedir(), 'Library', 'CloudStorage', 'OneDrive-Personal') : path.join(os.homedir(), 'OneDrive'));
 const KALK_DIR = path.join(ONEDRIVE, '3D-Druck', 'Kalkulation');
 // Fassung: "eigen" (Daten im OneDrive-Ordner der Kalkulation) oder "weitergabe" (öffentlich, alles im Ordner Dokumente/SlicERP)
 const EDITION = (() => {
@@ -137,10 +138,16 @@ const vorhanden = (p) => {
   }
 };
 const slicerExe = (id) => SLICER[id]?.exe.find(vorhanden) ?? null;
+if (MAC) {
+  const support = path.join(os.homedir(), 'Library', 'Application Support');
+  Object.assign(SLICER.bambu, { proc: 'BambuStudio', exe: ['/Applications/BambuStudio.app'], conf: path.join(support, 'BambuStudio', 'BambuStudio.conf') });
+  Object.assign(SLICER.orca, { proc: 'OrcaSlicer', exe: ['/Applications/OrcaSlicer.app'], conf: path.join(support, 'OrcaSlicer', 'OrcaSlicer.conf') });
+}
 const installierteSlicer = () => Object.keys(SLICER).filter((id) => slicerExe(id));
 
 /** Slicer auf einem anderen Laufwerk (z. B. D:\Programme): Installationsort aus der Windows-Registry nachtragen */
 async function slicerAusRegistry() {
+  if (MAC) return;
   const wurzeln = ['HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall', 'HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall', 'HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall'];
   for (const s of Object.values(SLICER)) {
     if (s.exe.some(vorhanden)) continue;
@@ -211,6 +218,14 @@ function updateTray() {
 
 /** Läuft gerade ein Slicer? Eine tasklist-Abfrage für alle Programme. */
 function slicerLaeuft() {
+  if (MAC) {
+    return new Promise((resolve) =>
+      execFile('ps', ['-axo', 'comm='], { maxBuffer: 8 * 1024 * 1024 }, (err, out) => {
+        const namen = String(out || '').toLowerCase().split('\n').map((z) => path.basename(z.trim()));
+        resolve(!err && SLICER_PROCS.some((p) => namen.includes(p.toLowerCase())));
+      }),
+    );
+  }
   return new Promise((resolve) =>
     execFile('tasklist', ['/NH', '/FO', 'CSV'], { windowsHide: true, maxBuffer: 8 * 1024 * 1024 }, (err, out) => {
       const liste = String(out || '').toLowerCase();
@@ -349,6 +364,7 @@ async function nochmal(fn, mal = 8) {
 
 async function writeDataJetzt(text, ohnePruefung = false) {
   if (lesefehler && !ohnePruefung) throw new Error(`Speichern gesperrt: ${lesefehler}`);
+  if (nurLesenVon) throw new Error(tr(`Nur lesen: ${nurLesenVon} bearbeitet gerade.`, `Read only: ${nurLesenVon} is editing.`));
   JSON.parse(text); // nie etwas Unlesbares schreiben
   await fsp.mkdir(DATA_DIR, { recursive: true });
   // Wurde die Datei inzwischen von außen geändert (anderer PC), nicht überschreiben: eigenen Stand als zweite Fassung ablegen
@@ -459,18 +475,24 @@ async function fassungWeg(name) {
   return zweiteFassungen();
 }
 
-// ---------- Auf welchen PCs ist SlicERP gerade offen? (ab 1.4.2) ----------
-// Je PC eine kleine Datei im Ordner „Geöffnet“ neben den Daten, alle 2 Minuten aufgefrischt.
+// ---------- Auf welchen PCs ist SlicERP offen, und wer darf bearbeiten? (ab 1.4.2) ----------
+// Je PC eine kleine Datei im Ordner „Geöffnet“ neben den Daten, alle 30 Sekunden aufgefrischt. Bearbeiten darf nur
+// ein PC: der zuerst geöffnet wurde, oder der zuletzt „Bearbeitung übernehmen“ gewählt hat. Die anderen lesen nur.
+// Bei Cloud-Ordnern kommt die Datei verzögert an; für diesen Fall bleibt die Konfliktkopie beim Speichern.
 const OFFEN_DIR = path.join(DATA_DIR, 'Geöffnet');
 const OFFEN_FILE = path.join(OFFEN_DIR, `${PC_NAME.replace(/[<>:"/\\|?*]/g, '_')}.json`);
+const SEIT = Date.now();
+let vorrang = 0;
+let nurLesenVon = null; // Name des PCs, der gerade bearbeitet
+function offenSchreiben() {
+  return fsp
+    .mkdir(OFFEN_DIR, { recursive: true })
+    .then(() => fsp.writeFile(OFFEN_FILE, JSON.stringify({ pc: PC_NAME, puls: new Date().toISOString(), seit: SEIT, vorrang })))
+    .catch(() => {});
+}
 function offenMelden() {
-  const schreibe = () =>
-    fsp
-      .mkdir(OFFEN_DIR, { recursive: true })
-      .then(() => fsp.writeFile(OFFEN_FILE, JSON.stringify({ pc: PC_NAME, puls: new Date().toISOString() })))
-      .catch(() => {});
-  schreibe();
-  setInterval(schreibe, 2 * 60 * 1000);
+  offenSchreiben().then(sperreStand);
+  setInterval(() => offenSchreiben().then(sperreStand), 30 * 1000);
 }
 async function anderePcs() {
   const namen = await fsp.readdir(OFFEN_DIR).catch(() => []);
@@ -479,10 +501,75 @@ async function anderePcs() {
   for (const n of namen) {
     try {
       const d = JSON.parse(await fsp.readFile(path.join(OFFEN_DIR, n), 'utf8'));
-      if (d.pc && d.pc !== PC_NAME && jetzt - Date.parse(d.puls) < 5 * 60 * 1000) liste.push({ pc: d.pc, puls: d.puls });
+      if (d.pc && d.pc !== PC_NAME && jetzt - Date.parse(d.puls) < 5 * 60 * 1000) liste.push({ pc: d.pc, puls: d.puls, seit: d.seit || 0, vorrang: d.vorrang || 0 });
     } catch {}
   }
   return liste;
+}
+async function sperreStand() {
+  const alle = [{ pc: PC_NAME, seit: SEIT, vorrang }, ...(await anderePcs())];
+  alle.sort((a, b) => b.vorrang - a.vorrang || a.seit - b.seit || a.pc.localeCompare(b.pc));
+  const neu = alle[0].pc === PC_NAME ? null : alle[0].pc;
+  if (neu !== nurLesenVon) {
+    nurLesenVon = neu;
+    win?.webContents.send('sperre', neu);
+  }
+  return nurLesenVon;
+}
+async function bearbeitungUebernehmen() {
+  const andere = await anderePcs();
+  vorrang = Math.max(Date.now(), ...andere.map((a) => a.vorrang + 1));
+  await offenSchreiben();
+  return sperreStand();
+}
+
+// ---------- Schnittstelle für andere Programme (ab 1.4.2): nur lesen, nur dieser PC, standardmäßig aus ----------
+const API_PORT = Number(process.env.DRUCKKALK_API_PORT) || 47811;
+const apiDatei = () => path.join(app.getPath('userData'), 'api.json');
+let apiServer = null;
+function apiStand() {
+  try {
+    const c = JSON.parse(fs.readFileSync(apiDatei(), 'utf8'));
+    return { an: Boolean(c.an), token: c.token || '', port: API_PORT };
+  } catch {
+    return { an: false, token: '', port: API_PORT };
+  }
+}
+function apiAntworten(req, res) {
+  const antworte = (code, inhalt) => {
+    res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(inhalt));
+  };
+  const { token } = apiStand();
+  const crypto = require('node:crypto');
+  const gegeben = Buffer.from(String(req.headers.authorization || ''));
+  const erwartet = Buffer.from(`Bearer ${token}`);
+  // Host prüfen, damit keine Webseite die Adresse auf diesen PC umbiegen kann
+  if (![`127.0.0.1:${API_PORT}`, `localhost:${API_PORT}`].includes(req.headers.host)) return antworte(403, { fehler: 'host' });
+  if (!token || gegeben.length !== erwartet.length || !crypto.timingSafeEqual(gegeben, erwartet)) return antworte(401, { fehler: 'token' });
+  if (req.method !== 'GET') return antworte(405, { fehler: 'nur lesen' });
+  const pfad = new URL(req.url, 'http://x').pathname;
+  if (pfad === '/api/version') return antworte(200, { version: VERSION });
+  const feld = { '/api/auftraege': 'orders', '/api/kunden': 'kunden', '/api/filamente': 'materials', '/api/drucker': 'printers', '/api/extras': 'extraItems' }[pfad];
+  if (!feld) return antworte(404, { fehler: 'unbekannt' });
+  readData()
+    .then((t) => antworte(200, JSON.parse(t || '{}')[feld] ?? []))
+    .catch(() => antworte(503, { fehler: 'Daten nicht lesbar' }));
+}
+function apiStarten() {
+  apiServer?.close();
+  apiServer = null;
+  if (!apiStand().an) return;
+  apiServer = require('node:http').createServer(apiAntworten);
+  apiServer.on('error', (e) => logFehler(`Schnittstelle: ${e.message}`));
+  apiServer.listen(API_PORT, '127.0.0.1');
+}
+function apiSetzen(an) {
+  const alt = apiStand();
+  const token = alt.token || require('node:crypto').randomBytes(24).toString('hex');
+  fs.writeFileSync(apiDatei(), JSON.stringify({ an: Boolean(an), token }));
+  apiStarten();
+  return apiStand();
 }
 
 // ---------- Text-Dateien (Export, E-Rechnung) im PDF-Ordner (ab 1.4.2) ----------
@@ -537,7 +624,8 @@ function startSlicer(id, args = []) {
   for (const s of reihenfolge) {
     const exe = slicerExe(s);
     if (!exe) continue;
-    spawn(exe, args, { detached: true, stdio: 'ignore', cwd: path.dirname(exe) }).unref();
+    if (MAC) spawn('open', ['-a', exe, ...args], { detached: true, stdio: 'ignore' }).unref();
+    else spawn(exe, args, { detached: true, stdio: 'ignore', cwd: path.dirname(exe) }).unref();
     return true;
   }
   return false;
@@ -1109,7 +1197,8 @@ function amsAbfragen(id) {
 // Die eigene Fassung hat eine andere App-Kennung und Startdaten, sie wird nicht aus GitHub aktualisiert.
 // DRUCKKALK_UPDATE_URL: nur zum Testen, eigene Adresse mit Release-Daten im Format der GitHub-API.
 const UPDATE_URL = process.env.DRUCKKALK_UPDATE_URL || 'https://api.github.com/repos/SimonKronenberger/SlicERP/releases/latest';
-const UPDATE_AKTIV = WEITERGABE || Boolean(process.env.DRUCKKALK_UPDATE_URL);
+// Mac: noch kein Update aus dem Programm, der Installer-Weg ist nur für Windows
+const UPDATE_AKTIV = (WEITERGABE && !MAC) || Boolean(process.env.DRUCKKALK_UPDATE_URL);
 const UPDATE_DIR = path.join(app.getPath('temp'), 'SlicERP-Update');
 const UPDATE_DIR_ALT = path.join(app.getPath('temp'), `${ALT}-Update`); // vom Update auf 1.4.0
 let updateInfo = null; // zuletzt gefundenes Update
@@ -1145,6 +1234,7 @@ async function updatePruefen() {
       notizen: String(r.body || ''),
       seite: r.html_url || 'https://github.com/SimonKronenberger/SlicERP/releases/latest',
       url: asset.browser_download_url,
+      sigUrl: (r.assets || []).find((a) => a.name === `${asset.name}.sig`)?.browser_download_url ?? null,
       datei: asset.name,
       groesse: asset.size || 0,
       sha256: /^sha256:([0-9a-f]{64})$/i.exec(asset.digest || '')?.[1]?.toLowerCase() ?? null,
@@ -1187,6 +1277,13 @@ async function updateInstallieren() {
     await new Promise((r, j) => out.end((e) => (e ? j(e) : r())));
     if (updateInfo.groesse && geladen !== updateInfo.groesse) throw new Error(tr('Download unvollständig.', 'Download incomplete.'));
     if (updateInfo.sha256 && hash.digest('hex') !== updateInfo.sha256) throw new Error(tr('Prüfsumme stimmt nicht, die Datei wurde verworfen.', 'Checksum mismatch, the file was discarded.'));
+    const schluessel = updateSchluessel();
+    if (schluessel) {
+      const sigRes = updateInfo.sigUrl ? await net.fetch(updateInfo.sigUrl, { headers: { 'User-Agent': 'SlicERP-Updater' } }) : null;
+      const sig = sigRes?.ok ? Buffer.from((await sigRes.text()).trim(), 'base64') : null;
+      if (!sig || !require('node:crypto').verify(null, await fsp.readFile(ziel), schluessel, sig))
+        throw new Error(tr('Die Unterschrift des Updates fehlt oder stimmt nicht, die Datei wurde verworfen.', 'The update signature is missing or wrong, the file was discarded.'));
+    }
     melde(1);
     // still installieren (/S), als Update kennzeichnen (Autostart bleibt) und danach starten (--force-run)
     spawn(ziel, ['/S', '--updated', '--force-run'], { detached: true, stdio: 'ignore' }).unref();
@@ -1202,10 +1299,35 @@ async function updateInstallieren() {
   }
 }
 
+// Automatische Suche je PC abschaltbar (userData/updates.json). Von Hand suchen geht immer.
+const updateDatei = () => path.join(app.getPath('userData'), 'updates.json');
+function updateAuto() {
+  try {
+    return JSON.parse(fs.readFileSync(updateDatei(), 'utf8')).auto !== false;
+  } catch {
+    return true;
+  }
+}
+function setUpdateAuto(auto) {
+  fs.writeFileSync(updateDatei(), JSON.stringify({ auto: Boolean(auto) }));
+  return updateAuto();
+}
+
+// Signierte Updates: liegt update-key.pub.pem im Programm, wird nur installiert, was mit dem passenden
+// privaten Schlüssel unterschrieben ist (Datei <Installer>.sig neben dem Installer im Release).
+function updateSchluessel() {
+  try {
+    return fs.readFileSync(path.join(__dirname, 'update-key.pub.pem'), 'utf8');
+  } catch {
+    return null;
+  }
+}
+
 /** Beim Start und danach alle 6 Stunden prüfen; neues Update dem Fenster melden */
 function watchUpdates() {
   if (!UPDATE_AKTIV) return;
   const pruefen = async () => {
+    if (!updateAuto()) return;
     const u = await updatePruefen();
     if (u) win?.webContents.send('update-gefunden', u);
   };
@@ -1314,6 +1436,10 @@ ipcMain.handle('fassung-zeigen', (_e, name) => {
   if (n) shell.showItemInFolder(path.join(DATA_DIR, n));
 });
 ipcMain.handle('andere-pcs', () => anderePcs());
+ipcMain.handle('sperre-get', () => sperreStand());
+ipcMain.handle('sperre-uebernehmen', () => bearbeitungUebernehmen());
+ipcMain.handle('api-get', () => apiStand());
+ipcMain.handle('api-set', (_e, an) => apiSetzen(an));
 ipcMain.handle('save-text', (_e, ordner, name, text, oeffnen) => saveText(ordner, name, text, oeffnen));
 ipcMain.handle('write-data', (_e, text) => writeData(text));
 ipcMain.handle('read-file', (_e, p) => fsp.readFile(p));
@@ -1376,6 +1502,8 @@ ipcMain.handle('fehler-log', async () => {
 ipcMain.handle('begleiter-get', () => begleiter);
 ipcMain.handle('begleiter-set', (_e, aktiv) => setBegleiter(aktiv));
 ipcMain.handle('update-aktiv', () => UPDATE_AKTIV);
+ipcMain.handle('update-auto-get', () => updateAuto());
+ipcMain.handle('update-auto-set', (_e, v) => setUpdateAuto(v));
 ipcMain.handle('update-pruefen', () => updatePruefen());
 ipcMain.handle('update-letztes', () => updateFuersFenster(updateInfo)); // Fenster fragt beim Laden nach, falls die Meldung vorher kam
 ipcMain.handle('update-installieren', () => updateInstallieren());
@@ -1397,7 +1525,8 @@ else {
     serveApp();
     moveOldData();
     watchData();
-    if (!TEST) offenMelden();
+    offenMelden();
+    apiStarten();
     watchSlicer();
     ladeOrdner();
     waechterStarten();

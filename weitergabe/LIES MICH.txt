@@ -7,13 +7,8 @@ INSTALLIEREN
 2. Windows zeigt eventuell eine blaue Warnung ("Der Computer wurde durch Windows geschützt").
    Das liegt nur daran, dass das Programm keine gekaufte Signatur hat.
    Auf "Weitere Informationen" klicken, dann auf "Trotzdem ausführen".
-   Windows 11: Fehlt diese Möglichkeit, wird die Installation blockiert oder
-   startet SlicERP danach nicht, ist "Smart App Control" eingeschaltet.
-   Es lässt nur signierte Programme zu. Ausschalten unter:
-   Windows-Sicherheit → App- & Browsersteuerung →
-   Einstellungen für Smart App Control → Aus. Dann erneut installieren.
-   Ab dem Windows-11-Update vom Frühjahr 2026 lässt es sich dort danach wieder
-   einschalten, auf älteren Ständen nur durch Zurücksetzen von Windows.
+   Windows 11 mit "Smart App Control" blockiert unsignierte Programme ganz.
+   Wir raten nicht, dafür eine Schutzfunktion abzuschalten.
 3. Der Installer fragt, wohin das Programm soll (der Vorschlag passt meistens),
    dann auf "Installieren". Auf dem Desktop und im Startmenü liegt danach
    eine Verknüpfung.
@@ -53,10 +48,8 @@ Neue Versionen meldet SlicERP von selbst (beim Start und alle 6 Stunden).
 "Jetzt installieren" lädt das Update, prüft es, installiert es und startet
 SlicERP neu. Deine Daten bleiben erhalten.
 Selbst prüfen: Einstellungen → Hilfe → Nach neuer Version suchen.
-Windows 11: Ist "Smart App Control" eingeschaltet, verhindert es auch das
-Update aus dem Programm (der Installer ist nicht signiert, Windows lässt ihn
-nicht laufen). Wie oben unter Installieren beschrieben ausschalten, dann
-erneut auf "Jetzt installieren" klicken.
+Windows 11: "Smart App Control" blockiert auch das unsignierte Update.
+Die automatische Suche lässt sich unter Einstellungen → Hilfe abschalten.
 
 PROBLEME?
 Hängt das Programm oder klappt etwas nicht: Einstellungen → Hilfe →
@@ -73,12 +66,8 @@ Install: double-click "SlicERP Setup 1.4.2.exe" and choose the install folder
 (the suggestion is usually fine). If Windows shows a blue
 "Windows protected your PC" warning (the program has no paid signature),
 click "More info" → "Run anyway".
-Windows 11: if there is no such option, the installer is blocked or SlicERP
-won't start, "Smart App Control" is on (it only allows signed programs).
-Turn it off: Windows Security → App & browser control → Smart App Control
-settings → Off, then install again. With the Windows 11 update from spring
-2026 or later you can switch it back on afterwards; on older versions only
-by resetting Windows.
+Windows 11 with "Smart App Control" blocks unsigned programs entirely.
+We do not recommend switching a protection off for that.
 First start: the program is empty and an introduction guides you through every
 setting. Pick "English" on the first page. Language and currency can be changed
 any time under Settings → Language & currency.
@@ -88,9 +77,8 @@ Other location, e.g. a cloud folder for several PCs: Settings → Storage locati
 and pick the same folder (do not edit on two PCs at the same time).
 Updates: SlicERP shows new versions by itself and installs them with one click
 (Settings → Help → Check for a new version). Your data is kept.
-Windows 11: if "Smart App Control" is on, it also blocks the update from inside
-the program (the installer is unsigned, so Windows won't let it run). Turn it
-off as described above, then click "Install now" again.
+Windows 11: "Smart App Control" also blocks the unsigned update. The automatic
+check can be switched off under Settings → Help.
 Problems: Settings → Help → "Show error log", send the file fehler.log along.
 Bambu Studio and OrcaSlicer: while SlicERP is running, "Print" and every exported
 sliced file (.gcode.3mf or .gcode) is detected and offered as a new order.

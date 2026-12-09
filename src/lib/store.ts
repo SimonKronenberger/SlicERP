@@ -178,11 +178,12 @@ export const dataOf = (s: Data): Data => ({
  * Zustand der Datendatei (ab 1.4.2): Konnte sie beim Start nicht gelesen werden, zeigt das Programm statt der Daten eine
  * Meldung mit den Sicherungen und speichert nichts, damit die echte Datei nie mit Startdaten überschrieben wird.
  */
-export const useDatenStatus = create<{ geladen: boolean; problem: { fehler: string; pfad: string } | null; speicherFehler: string | null; konflikt: string | null }>(() => ({
+export const useDatenStatus = create<{ geladen: boolean; problem: { fehler: string; pfad: string } | null; speicherFehler: string | null; konflikt: string | null; nurLesen: string | null }>(() => ({
   geladen: false,
   problem: null,
   speicherFehler: null,
   konflikt: null,
+  nurLesen: null,
 }));
 
 /** Windows-Programm: Daten als lesbare JSON-Datei im OneDrive-Ordner, Schreiben leicht verzögert */
@@ -190,6 +191,7 @@ let writeTimer: ReturnType<typeof setTimeout> | null = null;
 let wartend: string | null = null;
 let gesperrt = false;
 let ersterStart = false;
+let zuruecksetzen: ReturnType<typeof setTimeout> | null = null;
 const schreiben = async (text: string) => {
   try {
     await desktop!.writeData(text);
@@ -215,6 +217,7 @@ const fileStorage: PersistStorage<any> = {
       return null;
     }
     gesperrt = false;
+    useDatenStatus.setState({ nurLesen: (await desktop!.sperre?.()) ?? null });
     if (useDatenStatus.getState().problem) useDatenStatus.setState({ problem: null });
     if (info.status === 'fehlt') {
       ersterStart = true;
@@ -227,6 +230,15 @@ const fileStorage: PersistStorage<any> = {
   },
   setItem: (_name, value) => {
     if (gesperrt) return; // Datei beim Start nicht lesbar: nichts überschreiben
+    if (useDatenStatus.getState().nurLesen) {
+      // Nur lesen: nichts speichern und die Anzeige wieder auf den Stand der Datei setzen
+      if (!zuruecksetzen)
+        zuruecksetzen = setTimeout(async () => {
+          zuruecksetzen = null;
+          await useStore.persist.rehydrate();
+        }, 50);
+      return;
+    }
     wartend = JSON.stringify(value.state, null, 2);
     if (writeTimer) clearTimeout(writeTimer);
     writeTimer = setTimeout(jetztSpeichern, 400);
@@ -235,6 +247,7 @@ const fileStorage: PersistStorage<any> = {
 };
 desktop?.onFlush?.(jetztSpeichern);
 desktop?.onKonflikt?.((name) => useDatenStatus.setState({ konflikt: name }));
+desktop?.onSperre?.((pc) => useDatenStatus.setState({ nurLesen: pc }));
 
 export const useStore = create<Store>()(
   persist(

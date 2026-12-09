@@ -365,6 +365,8 @@ export const useStore = create<Store>()(
           if (!o) return null;
           const alt = gueltigeRechnung(o);
           if (alt) return alt;
+          // Nur lesen: keine Nummer vergeben, sie ginge verloren und käme doppelt vor
+          if (useDatenStatus.getState().nurLesen) return null;
           const p = positionen(o, dataOf(s));
           if (!p.lines.length) return null;
           const datum = today();
@@ -387,7 +389,7 @@ export const useStore = create<Store>()(
           const s = get();
           const o = s.orders.find((x) => x.id === orderId);
           const r = o && gueltigeRechnung(o);
-          if (!o || !r) return null;
+          if (!o || !r || useDatenStatus.getState().nurLesen) return null;
           const datum = today();
           const storno: Beleg = {
             ...r,

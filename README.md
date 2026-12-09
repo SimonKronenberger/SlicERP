@@ -119,7 +119,7 @@ SlicERP has no telemetry, no account and no server of its own.
 - **System:** Windows 10 or 11, 64-bit, about 500 MB free disk space. Mac: experimental and untested, see [MAC.md](MAC.md).
 - **Slicers:** Bambu Studio and OrcaSlicer, current releases. Developed with OrcaSlicer 2.5.3 and a Bambu Lab X2D. Older slicer versions are not tested.
 - **Not yet tested on real hardware:** the AMS query and detecting a print from OrcaSlicer.
-- **Several PCs:** one edits, the others read. With cloud folders the lock arrives with the sync delay; if two PCs save anyway, a conflict copy is kept.
+- **Several PCs:** one edits, the others read. The lock is checked before every save, and a change that may not be written is kept as a second version instead of being lost. Invoices and cancellations cannot be issued on a read-only PC. With cloud folders the lock only arrives with the sync delay (and not at all while offline): in that window both PCs can edit, so finish on one PC and let the sync complete before working on the other – especially before issuing invoices, to avoid duplicate numbers.
 - **No real database:** all data is one JSON file. That is easy to back up and inspect, but not meant for many users or very large histories.
 - **E-invoice:** ZUGFeRD/Factur-X XML is attached, the PDF is not validated PDF/A-3.
 - **Not accounting software** (see below). No sync with a phone app.

@@ -59,7 +59,7 @@ function umziehen(alt, neu) {
 const DOKUMENTE = app.getPath('documents');
 const TEST_HOME = process.env.DRUCKKALK_DATA; // nur zum Testen
 // Testlauf: eigener Programmordner, damit er neben dem installierten SlicERP laufen kann
-if (TEST) app.setPath('userData', path.join(TEST_HOME, 'programm'));
+if (TEST) app.setPath('userData', process.env.DRUCKKALK_PROFIL || path.join(TEST_HOME, 'programm')); // zweites Programm im Test: eigenes Profil
 // Öffentliche Fassung: eigener Programmordner, damit sie neben der eigenen Fassung laufen kann (eigene Einzelinstanz-Sperre)
 else if (WEITERGABE) app.setPath('userData', umziehen(path.join(app.getPath('appData'), `${ALT} Public`), path.join(app.getPath('appData'), 'SlicERP Public')));
 else app.setPath('userData', umziehen(path.join(app.getPath('appData'), ALT), path.join(app.getPath('appData'), 'SlicERP')));
@@ -364,9 +364,22 @@ async function nochmal(fn, mal = 8) {
 
 async function writeDataJetzt(text, ohnePruefung = false) {
   if (lesefehler && !ohnePruefung) throw new Error(`Speichern gesperrt: ${lesefehler}`);
-  if (nurLesenVon) throw new Error(tr(`Nur lesen: ${nurLesenVon} bearbeitet gerade.`, `Read only: ${nurLesenVon} is editing.`));
   JSON.parse(text); // nie etwas Unlesbares schreiben
   await fsp.mkdir(DATA_DIR, { recursive: true });
+  // Vor jedem Speichern nachsehen, ob inzwischen ein anderer PC bearbeitet. Dann daten.json nicht anfassen,
+  // die Änderung aber auch nicht wegwerfen, sondern als zweite Fassung ablegen.
+  if (!ohnePruefung && (await sperreStand())) {
+    const aktuell = await readData();
+    if (aktuell !== text) {
+      const name = `daten-konflikt ${PC_NAME} ${zeitstempel()}.json`;
+      await fsp.writeFile(path.join(DATA_DIR, name), text, 'utf8');
+      logFehler(`Nur lesen (${nurLesenVon} bearbeitet): Änderung als ${name} abgelegt`);
+      if (aktuell !== null) lastWritten = aktuell;
+      win?.webContents.send('konflikt', name);
+      win?.webContents.send('data-changed');
+    }
+    return;
+  }
   // Wurde die Datei inzwischen von außen geändert (anderer PC), nicht überschreiben: eigenen Stand als zweite Fassung ablegen
   if (!ohnePruefung && lastWritten !== null && text !== lastWritten) {
     const aufPlatte = await readData();
@@ -442,6 +455,8 @@ async function zweiteFassungen() {
 async function uebernehmen(quelle, vorher) {
   const text = await fsp.readFile(quelle, 'utf8');
   if (!istDatenDatei(text)) throw new Error(tr('Keine gültige SlicERP-Datei.', 'Not a valid SlicERP file.'));
+  const anderer = await sperreStand();
+  if (anderer) throw new Error(tr(`Nur lesen: ${anderer} bearbeitet gerade.`, `Read only: ${anderer} is editing.`));
   await fsp.mkdir(BACKUP_DIR, { recursive: true });
   if (fs.existsSync(DATA_FILE)) await fsp.copyFile(DATA_FILE, path.join(BACKUP_DIR, `${vorher} ${zeitstempel()}.json`));
   await (schreibKette = schreibKette.then(() => writeDataJetzt(text, true)).catch((e) => logFehler(`Übernehmen: ${e?.message || e}`)));

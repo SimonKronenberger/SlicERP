@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo.png" width="170" alt="SlicERP logo">
+  <img src="assets/images/icon.png" width="170" alt="SlicERP logo">
 </p>
 
 <h1 align="center">SlicERP</h1>
@@ -7,7 +7,7 @@
 <p align="center">
   <b>Know what every 3D print really costs – and what to charge for it.</b><br>
   Cost calculation, quotes, invoices, filament stock and wear tracking for 3D printing on Windows.<br>
-  English &amp; German · works with <b>Bambu Studio</b> and <b>OrcaSlicer</b> · free · no account · no cloud
+  English &amp; German · works with <b>Bambu Studio</b> and <b>OrcaSlicer</b> · free & open source (GPL-3.0) · no account · no cloud · not affiliated with Bambu Lab
 </p>
 
 <p align="center">
@@ -32,7 +32,10 @@
 - [Guided setup](#guided-setup)
 - [Install](#install)
 - [Your data](#your-data)
+- [New in 1.4.2](#new-in-142)
+- [Network connections](#network-connections)
 - [FAQ](#faq)
+- [Source code and building](#source-code-and-building)
 - [License](#license)
 - [Deutsch](#deutsch)
 
@@ -57,6 +60,21 @@ You slice as usual. When you hit **Print** in Bambu Studio or OrcaSlicer, SlicER
 | <img src="screenshots/order.png" alt="Editing an order: printer, nozzles, build plate and filament slots with spool colours, add filaments from a file or remove them"> | <img src="screenshots/folders.png" alt="Settings: slicer and your own folders for sliced files"> |
 | **Paid with a filament spool** | **Troubleshooting** |
 | <img src="screenshots/payment.png" alt="Order paid with a customer's filament spool: the value of the rest is settled against the price"> | <img src="screenshots/troubleshooting.png" alt="Troubleshooting: known 3D printing problems with causes and solutions"> |
+
+## New in 1.4.2
+
+| | |
+|---|---|
+| 🏠 **Private or business** | One switch sets the defaults, every feature can also be turned on or off on its own |
+| 🧾 **Business invoicing** | Consecutive invoice numbers, issued invoices stay unchanged, cancellation invoice, change log, e-invoice data (ZUGFeRD/Factur-X XML attached to the PDF – the PDF is **not** validated PDF/A-3) |
+| 📤 **Export** | Orders and invoices as CSV, booking list in the DATEV column layout (without DATEV header line), single order as CSV |
+| ➕ **More on an order** | Rush surcharge, occupancy fee, platform / payment fees, extra line items, graduated prices |
+| 🧱 **Batch printing** | Several orders on one build plate: setup time split evenly, print time by part weight |
+| 📍 **Storage places** | Name your own places for spools and parts |
+| 🛡️ **Data protection** | Nothing is overwritten if the data file can't be read; daily backups can be restored from the program; changes from a second PC create a conflict copy |
+| ⚡ **Quick calculator, table view** | A first price without creating an order; dense order table on the PC; favourite brands and manufacturer list prices |
+
+These are in addition to the features below.
 
 ## Features at a glance
 
@@ -185,7 +203,7 @@ Pick *All time* or a single year:
 
 ## Guided setup
 
-SlicERP starts completely empty. A **17-step introduction** (about 10–15 minutes) walks you through everything and explains each setting in plain language: language and currency, your sender details, deadlines and payment, hourly rates, markup and minimum price (with a live example), waste surcharges, stock rules, your printer (with presets), nozzles and plates, filament, extras, the slicer connection, and how orders flow from quote to invoice. At the end a checklist shows what is still missing. You can pause with *Later* and restart it any time from *Settings → Help*.
+SlicERP starts completely empty. A step-by-step **introduction** (about 10–15 minutes) walks you through everything and explains each setting in plain language: language and currency, your sender details, deadlines and payment, hourly rates, markup and minimum price (with a live example), waste surcharges, stock rules, your printer (with presets), nozzles and plates, filament, extras, the slicer connection, and how orders flow from quote to invoice. At the end a checklist shows what is still missing. You can pause with *Later* and restart it any time from *Settings → Help*.
 
 ## Install
 
@@ -202,6 +220,8 @@ SlicERP starts completely empty. A **17-step introduction** (about 10–15 minut
 
 **Uninstall:** *Windows Settings → Apps → SlicERP*. Your data in `Documents\SlicERP` is kept, the autostart entry is removed.
 
+**Verify your download:** each release lists the SHA-256 checksum of the installer. Compare it in PowerShell with `Get-FileHash .\SlicERP-Setup-1.4.2.exe`.
+
 ## Your data
 
 | What | Where |
@@ -214,10 +234,20 @@ If your Documents folder is synced by OneDrive, your data is backed up with it. 
 
 **Another location or several PCs:** *Settings → Storage location → Choose another folder*, e.g. in OneDrive, Dropbox, Google Drive, Nextcloud or on a network drive. Data, PDFs, backups and letterheads move along. On a second PC install SlicERP and pick the same folder – both then work with the same data (don't edit on two PCs at the same time).
 
+## Network connections
+
+SlicERP has no telemetry, no account and no server of its own.
+
+| Connection | When | What is sent |
+|---|---|---|
+| `api.github.com` / GitHub downloads | update check at start-up and every 6 hours, and the download when you click *Install now* | a normal web request with the program name; no data from SlicERP |
+| Your Bambu Lab printer (local network, port 8883) | only if you set up the AMS query | serial number and access code, read only |
+| Your web browser | when you click a product or source link | whatever your browser sends |
+
 ## FAQ
 
 **Does SlicERP send data anywhere?**
-No. It needs no account and no internet connection. Only product links you enter open in your browser.
+No data from your orders, customers or stock leaves your PC. It needs no account and works offline; the only automatic connection is the update check, see [Network connections](#network-connections).
 
 **Can I use SlicERP on two PCs?**
 Yes – put your data in a shared folder under *Settings → Storage location* and pick the same folder on the second PC. Just don't edit on both at the same time.
@@ -234,9 +264,21 @@ No, the currency only sets the symbol and how amounts are written. Choose it und
 **Why the Windows warning during installation?**
 Code-signing certificates are expensive; the installer is not signed. *More info → Run anyway* installs it normally. If **Smart App Control** (Windows 11) is on, it blocks unsigned programs completely – see [Install](#install). That includes updates installed from inside SlicERP.
 
+## Source code and building
+
+The source code is in this repository. Requirements: Windows, [Node.js](https://nodejs.org) 24 or later.
+
+```powershell
+npm ci
+npm run verify
+node scripts/build-desktop.mjs --dist --weitergabe
+```
+
+The installer ends up in `desktop/release-weitergabe`. Built with Expo / React Native Web, Electron and electron-builder; all dependencies are listed in `package.json` and `desktop/package.json`. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Bugs and ideas: [open an issue](../../issues).
+
 ## License
 
-SlicERP is **free** – for private and commercial use, on as many PCs as you like, and you may pass the unmodified installer on to others. It is provided as is, without warranty. See [LICENSE](LICENSE).
+SlicERP is **open source** under the [GNU General Public License v3.0](LICENSE): use it privately or commercially, study it, change it and pass it on; if you distribute a changed version, its source must be available under the same license. Provided as is, without warranty. Prices, invoices and tax data are suggestions – check them yourself; SlicERP is not accounting software. SlicERP is not affiliated with or endorsed by Bambu Lab or the OrcaSlicer project.
 
 ---
 
@@ -244,7 +286,9 @@ SlicERP is **free** – for private and commercial use, on as many PCs as you li
 
 ## Deutsch
 
-**SlicERP rechnet für jeden 3D-Druck aus, was er wirklich kostet und was du verlangen solltest.** Kalkulation, Angebote, Rechnungen, Filamentlager und Verschleiß für den 3D-Druck unter Windows – auf Deutsch und Englisch, mit Anbindung an **Bambu Studio** und **OrcaSlicer**. Kostenlos, ohne Konto, ohne Cloud.
+**SlicERP rechnet für jeden 3D-Druck aus, was er wirklich kostet und was du verlangen solltest.** Kalkulation, Angebote, Rechnungen, Filamentlager und Verschleiß für den 3D-Druck unter Windows – auf Deutsch und Englisch, mit Anbindung an **Bambu Studio** und **OrcaSlicer**. Kostenlos und Open Source (GPL-3.0), ohne Konto, ohne Cloud. Nicht mit Bambu Lab verbunden.
+
+**Neu in 1.4.2:** Schalter Privat/Gewerbe mit einzeln schaltbaren Funktionen, fortlaufende Rechnungsnummern mit Storno und Änderungsprotokoll, E-Rechnungsdaten (ZUGFeRD/Factur-X, PDF nicht als PDF/A-3 geprüft), CSV- und DATEV-Export, Eilzuschlag, Gebühren, Staffelpreise, weitere Positionen, Sammeldruck, Lagerorte, Schnellrechner, Tabellenansicht und besserer Schutz der Daten mit Rückholen der Tagessicherungen.
 
 **Was es kann:**
 
@@ -264,7 +308,7 @@ SlicERP is **free** – for private and commercial use, on as many PCs as you li
 - **Druckparameter je Filament** aus den Bambu-Studio-Profilen, mit eigener Kalibrierung überschreibbar. **Jahresverbrauch** in Gramm je Material.
 - **Filamente im Auftrag** wieder entfernen oder mit *+ Aus Datei* aus einer weiteren geslicten Datei dazunehmen. Rollen werden nach Farbe gewählt, **nie automatisch angelegt**. Verkaufte Drucker stehen beim Planen nicht mehr zur Wahl.
 - **Fehldrucke** erfassen, **Kunden** automatisch aus Aufträgen, **Auswertung** mit Umsatz, was in der Kasse bleibt, echtem Stundenlohn und ob sich dein Drucker schon bezahlt gemacht hat, **Jahresabschluss** mit Archiv.
-- **Einführung in 17 Schritten** erklärt beim ersten Start jede Einstellung, danach ist alles einsatzbereit.
+- **Einführung Schritt für Schritt** erklärt beim ersten Start jede Einstellung, danach ist alles einsatzbereit.
 
 **Installieren:** `SlicERP-Setup-x.y.z.exe` aus dem [neuesten Release](../../releases/latest) laden und doppelt anklicken. Bei der blauen Windows-Warnung auf **Weitere Informationen → Trotzdem ausführen**. Blockiert Windows 11 die Installation ohne diese Möglichkeit oder startet SlicERP danach nicht, ist **Smart App Control** eingeschaltet – es lässt nur signierte Programme zu. Ausschalten unter *Windows-Sicherheit → App- & Browsersteuerung → Einstellungen für Smart App Control → Aus*, dann erneut installieren. Ab dem Windows-11-Update vom Frühjahr 2026 lässt es sich dort danach wieder einschalten, auf älteren Ständen nur durch Zurücksetzen von Windows. Der Installer fragt nach dem Ordner. Auf der ersten Seite der Einführung wählst du die Sprache.
 
@@ -272,6 +316,10 @@ SlicERP is **free** – for private and commercial use, on as many PCs as you li
 
 **Daten:** `Dokumente\SlicERP\Data` (tägliche Sicherung in `Backups`), PDFs in `Dokumente\SlicERP\PDF`. Anderer Ort, z. B. ein Cloud-Ordner für mehrere PCs: *Einstellungen → Speicherort*. Nicht gleichzeitig auf zwei PCs bearbeiten.
 
+**Verbindungen ins Netz:** keine Telemetrie. Nur die Update-Suche bei GitHub, die AMS-Abfrage im eigenen Netz (falls eingerichtet) und Links, die du anklickst.
+
+**Quellcode:** liegt in diesem Repository, Bauanleitung siehe [oben](#source-code-and-building). Fehler und Wünsche bitte als [Issue](../../issues).
+
 **Währung:** 24 gängige Währungen zur Auswahl (Euro, Dollar, Pfund, Franken, Kronen, Złoty, Yen …) unter *Einstellungen → Sprache & Währung*. Es wird nichts umgerechnet, nur Zeichen und Schreibweise ändern sich.
 
-**Lizenz:** kostenlos, privat und gewerblich, auf beliebig vielen PCs, unverändert weitergeben erlaubt. Ohne Gewähr, siehe [LICENSE](LICENSE).
+**Lizenz:** Open Source unter der [GPL-3.0](LICENSE): privat und gewerblich nutzen, ändern und weitergeben; wer eine geänderte Fassung weitergibt, muss deren Quellcode unter derselben Lizenz offenlegen. Ohne Gewähr. Preise und Rechnungen selbst prüfen, SlicERP ist keine Buchhaltung.

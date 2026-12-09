@@ -1,0 +1,99 @@
+SlicERP – Kalkulation, Angebote und Lager für deinen 3D-Druck
+=============================================================
+(English: see README on GitHub / english below)
+
+INSTALLIEREN
+1. "SlicERP Setup 1.4.2.exe" doppelt anklicken.
+2. Windows zeigt eventuell eine blaue Warnung ("Der Computer wurde durch Windows geschützt").
+   Das liegt nur daran, dass das Programm keine gekaufte Signatur hat.
+   Auf "Weitere Informationen" klicken, dann auf "Trotzdem ausführen".
+   Windows 11: Fehlt diese Möglichkeit, wird die Installation blockiert oder
+   startet SlicERP danach nicht, ist "Smart App Control" eingeschaltet.
+   Es lässt nur signierte Programme zu. Ausschalten unter:
+   Windows-Sicherheit → App- & Browsersteuerung →
+   Einstellungen für Smart App Control → Aus. Dann erneut installieren.
+   Ab dem Windows-11-Update vom Frühjahr 2026 lässt es sich dort danach wieder
+   einschalten, auf älteren Ständen nur durch Zurücksetzen von Windows.
+3. Der Installer fragt, wohin das Programm soll (der Vorschlag passt meistens),
+   dann auf "Installieren". Auf dem Desktop und im Startmenü liegt danach
+   eine Verknüpfung.
+
+ERSTER START
+Das Programm ist komplett leer. Eine Einführung führt dich Schritt für Schritt
+durch alle Einstellungen (ca. 10–15 Minuten): Sprache und Währung, Absender,
+Stundensätze, Preis, Drucker (Bambu-Lab-Modelle zur Auswahl), Düsen und Platten,
+Filament, Extras, Bambu Studio / OrcaSlicer.
+Danach ist alles einsatzbereit. Die Einführung kannst du jederzeit wieder
+starten: Einstellungen → Hilfe → Einführung starten.
+Sprache (Deutsch/Englisch) und Währung: Einstellungen → Sprache & Währung.
+
+WO LIEGEN MEINE DATEN?
+- Daten:      Dokumente\SlicERP\Data\daten.json (mit täglicher Sicherung in Backups)
+- PDFs:       Dokumente\SlicERP\PDF
+Liegt dein Dokumente-Ordner in OneDrive, wird automatisch mitgesichert.
+Zusätzlich: Einstellungen → Sicherung exportieren.
+Anderer Ort, z. B. ein Cloud-Ordner für mehrere PCs: Einstellungen → Speicherort
+→ "Anderen Ordner wählen" (OneDrive, Dropbox, Google Drive, Netzlaufwerk).
+Deine Daten werden mitgenommen. Auf dem zweiten PC SlicERP installieren und
+denselben Ordner wählen, dann arbeiten beide mit denselben Daten
+(nicht gleichzeitig auf zwei PCs bearbeiten).
+
+BAMBU STUDIO UND ORCASLICER
+Läuft SlicERP, wird "Drucken" und jeder Export einer geslicten Datei
+(.gcode.3mf oder .gcode) aus beiden Slicern erkannt und als Auftrag angeboten.
+Speicherst du Exporte woanders (z. B. auf einer zweiten Festplatte oder einem
+Netzlaufwerk): Einstellungen → Ordner für geslicte Dateien → Ordner hinzufügen.
+Der Ordner wird samt Unterordnern überwacht.
+Einstellungen → Slicer: welcher Slicer über den Knopf in der Auftragsliste startet.
+Einstellungen → "Mit dem Slicer starten": SlicERP wartet dann unsichtbar
+neben der Uhr und geht mit Bambu Studio oder OrcaSlicer zusammen auf.
+
+UPDATES
+Neue Versionen meldet SlicERP von selbst (beim Start und alle 6 Stunden).
+"Jetzt installieren" lädt das Update, prüft es, installiert es und startet
+SlicERP neu. Deine Daten bleiben erhalten.
+Selbst prüfen: Einstellungen → Hilfe → Nach neuer Version suchen.
+Windows 11: Ist "Smart App Control" eingeschaltet, verhindert es auch das
+Update aus dem Programm (der Installer ist nicht signiert, Windows lässt ihn
+nicht laufen). Wie oben unter Installieren beschrieben ausschalten, dann
+erneut auf "Jetzt installieren" klicken.
+
+PROBLEME?
+Hängt das Programm oder klappt etwas nicht: Einstellungen → Hilfe →
+"Fehlerprotokoll zeigen" und die Datei fehler.log mitschicken.
+
+DEINSTALLIEREN
+Windows-Einstellungen → Apps → SlicERP → Deinstallieren.
+Deine Daten im Ordner Dokumente\SlicERP bleiben dabei erhalten.
+
+
+ENGLISH
+=======
+Install: double-click "SlicERP Setup 1.4.2.exe" and choose the install folder
+(the suggestion is usually fine). If Windows shows a blue
+"Windows protected your PC" warning (the program has no paid signature),
+click "More info" → "Run anyway".
+Windows 11: if there is no such option, the installer is blocked or SlicERP
+won't start, "Smart App Control" is on (it only allows signed programs).
+Turn it off: Windows Security → App & browser control → Smart App Control
+settings → Off, then install again. With the Windows 11 update from spring
+2026 or later you can switch it back on afterwards; on older versions only
+by resetting Windows.
+First start: the program is empty and an introduction guides you through every
+setting. Pick "English" on the first page. Language and currency can be changed
+any time under Settings → Language & currency.
+Data: Documents\SlicERP\Data (daily backups in Backups), PDFs: Documents\SlicERP\PDF.
+Other location, e.g. a cloud folder for several PCs: Settings → Storage location
+→ "Choose another folder". Your data moves along; on a second PC install SlicERP
+and pick the same folder (do not edit on two PCs at the same time).
+Updates: SlicERP shows new versions by itself and installs them with one click
+(Settings → Help → Check for a new version). Your data is kept.
+Windows 11: if "Smart App Control" is on, it also blocks the update from inside
+the program (the installer is unsigned, so Windows won't let it run). Turn it
+off as described above, then click "Install now" again.
+Problems: Settings → Help → "Show error log", send the file fehler.log along.
+Bambu Studio and OrcaSlicer: while SlicERP is running, "Print" and every exported
+sliced file (.gcode.3mf or .gcode) is detected and offered as a new order.
+Exports saved elsewhere (second drive, network drive): Settings → Folders for
+sliced files → Add folder. It is watched including subfolders.
+Uninstall: Windows Settings → Apps → SlicERP. Your data stays in Documents\SlicERP.

@@ -1,0 +1,52 @@
+{
+  "name": "druckkalkulator-desktop",
+  "productName": "SlicERP",
+  "version": "1.4.2",
+  "description": "SlicERP für Windows mit Bambu-Studio-Anbindung",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "de.kronenberger.druckkalkulator",
+    "productName": "SlicERP",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "icon.png",
+      "app/**/*",
+      "edition.json",
+      "version.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SlicERP",
+      "include": "installer.nsh"
+    },
+    "buildVersion": "1.4.2"
+  },
+  "dependencies": {
+    "mqtt": "^5.17.0",
+    "pdf-lib": "^1.17.1"
+  },
+  "license": "GPL-3.0-only"
+}

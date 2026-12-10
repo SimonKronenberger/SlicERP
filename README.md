@@ -71,8 +71,9 @@ You slice as usual. When you hit **Print** in Bambu Studio or OrcaSlicer, SlicER
 | ⚡ **Quick calculator, table view** | A first price without creating an order; dense order table on the PC; favourite brands and manufacturer list prices |
 | 👀 **Several PCs** | Only one PC edits at a time, the others see the data read-only; editing can be taken over |
 | 🔌 **Interface** | Optional read-only access for other programs on the same PC |
+| 🔐 **Security** | Signed updates, orders with invoices can't be deleted, hardened window (see [SECURITY.md](SECURITY.md)) |
 
-The full description is in [docs/FEATURES.md](docs/FEATURES.md).
+The full description is in [docs/FEATURES.md](docs/FEATURES.md), all changes and fixes per version in [CHANGELOG.md](CHANGELOG.md).
 
 ## Install
 
@@ -221,4 +222,4 @@ SlicERP is **open source** under the [GNU General Public License v3.0](LICENSE):
 
 **Grenzen:** eine Datendatei statt Datenbank; bei mehreren PCs bearbeitet einer, die anderen lesen; AMS-Abfrage und OrcaSlicer-Druckerkennung noch nicht am echten Gerät getestet; Mac-Fassung ungetestet.
 
-**Lizenz:** [GPL-3.0](LICENSE), ohne Gewähr. Ausführliche Beschreibung (englisch): [docs/FEATURES.md](docs/FEATURES.md). Fehler und Wünsche als [Issue](../../issues).
+**Lizenz:** [GPL-3.0](LICENSE), ohne Gewähr. Ausführliche Beschreibung (englisch): [docs/FEATURES.md](docs/FEATURES.md), Versionsverlauf: [CHANGELOG.md](CHANGELOG.md). Fehler und Wünsche als [Issue](../../issues).

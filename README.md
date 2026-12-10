@@ -27,7 +27,7 @@
 - [Network connections](#network-connections)
 - [Requirements and limitations](#requirements-versions-and-limitations)
 - [Restoring your data](#restoring-your-data-by-hand)
-- [Code signing and privacy](#code-signing-and-privacy)
+- [Code signing policy](#code-signing-policy)
 - [FAQ](#faq)
 - [Source code](#source-code-and-building)
 - [License](#license)
@@ -80,7 +80,7 @@ The full description is in [docs/FEATURES.md](docs/FEATURES.md), all changes and
 1. Download **`SlicERP-Setup-x.y.z.exe`** from the [latest release](../../releases/latest).
 2. Double-click it. Windows SmartScreen may show *“Windows protected your PC”* because the installer is not code-signed – click **More info → Run anyway**.
 
-   **Windows 11 with Smart App Control** blocks unsigned programs without a "Run anyway" option. SlicERP then cannot be installed. We do **not** recommend switching a Windows protection off for one program: wait for a signed release, or build SlicERP yourself from the source if you can judge the risk. See [Code signing](#code-signing-and-privacy).
+   **Windows 11 with Smart App Control** blocks unsigned programs without a "Run anyway" option. SlicERP then cannot be installed. We do **not** recommend switching a Windows protection off for one program: wait for a signed release, or build SlicERP yourself from the source if you can judge the risk. See [Code signing](#code-signing-policy).
 3. Choose the install folder (the suggestion is usually fine). SlicERP installs for your user (no admin rights needed), creates a desktop and Start menu shortcut and starts.
 4. Pick **English** on the first page of the introduction.
 
@@ -154,13 +154,19 @@ Paths: `/api/auftraege` (orders), `/api/kunden` (customers), `/api/filamente`, `
 
 SlicERP helps writing quotes and invoices. You are responsible for the mandatory invoice details (for example full names and addresses, tax or VAT number, date of supply, consecutive number, tax rate or the note on your exemption), for the retention periods and for proper, traceable record keeping (in Germany: GoBD). SlicERP does not guarantee any of this and does not replace accounting software or tax advice.
 
-## Code signing and privacy
+## Code signing policy
 
-The installer is **not signed yet**. We are applying for free code signing for open source projects.
+The installer is **not signed yet**. We have applied to the [SignPath Foundation](https://signpath.org) for free code signing of open source projects (SignPath.io, certificate by SignPath Foundation). Signed installers will be built only by the public [build workflow](.github/workflows/build.yml) from the source code in this repository, and every release is approved by hand before it is signed.
 
-**Privacy:** SlicERP collects no data and has no telemetry or accounts. It transfers nothing to the author. The only connections are listed under [Network connections](#network-connections). Uninstall under *Windows Settings → Apps*; your data stays.
+**Team roles:**
+- Committers and reviewers: [SimonKronenberger](https://github.com/SimonKronenberger)
+- Approvers: [SimonKronenberger](https://github.com/SimonKronenberger)
 
-**Roles:** author, reviewer and approver of releases: [SimonKronenberger](https://github.com/SimonKronenberger).
+Changes proposed by others (pull requests) are reviewed before they are merged.
+
+**Privacy policy:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. SlicERP has no telemetry and no accounts and sends nothing to the author. The update check only asks GitHub whether a new version exists and can be switched off; all connections are listed under [Network connections](#network-connections).
+
+**Uninstall:** *Windows Settings → Apps → SlicERP → Uninstall*. Your data folder stays and can be deleted by hand.
 
 ## FAQ
 

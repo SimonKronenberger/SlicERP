@@ -12,6 +12,7 @@ First open-source release (GPL-3.0), new logo.
 - Export: orders and invoices as CSV, booking list in the DATEV column layout (without header line), single order as CSV.
 - On an order: rush surcharge, occupancy fee, platform/payment fees, extra line items, graduated prices, batch printing (several orders on one plate).
 - Storage places for spools and parts, can be nested (shelf › compartment). Favourite brands, manufacturer list prices, quick calculator, table view.
+- Troubleshooting and wear guide values list their sources (Bambu Lab Wiki, Prusa Knowledge Base, Simplify3D, OrcaSlicer Wiki) with links.
 - Data protection: nothing is overwritten if the data file can't be read, daily backups can be restored in the program, a conflict copy is kept if another PC changed the data.
 - Several PCs: one edits, the others read only. Optional read-only interface for other programs. The update check can be switched off.
 

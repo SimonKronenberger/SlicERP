@@ -3,10 +3,12 @@
 import { useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { QuellenListe } from '@/components/quellen';
 import { Button, Card, Row, Section, Sheet } from '@/components/ui';
 import { C, R, S } from '@/constants/theme';
 import { GRUPPEN, gruppenName, problem, problemText, PROBLEME, type Problem } from '@/lib/fehlerhilfe';
 import { tr } from '@/lib/i18n';
+import { QUELLEN_FEHLERHILFE } from '@/lib/quellen';
 
 /** Fenster zu einem Problem. Schließt nur über „Verstanden“. */
 export function FehlerHilfeFenster({ id, onOk }: { id: string | null; onOk: () => void }) {
@@ -33,11 +35,14 @@ export function FehlerHilfeFenster({ id, onOk }: { id: string | null; onOk: () =
                 {i + 1}.  {l}
               </Text>
             ))}
+            <View style={{ marginTop: S.sm }}>
+              <QuellenListe quellen={QUELLEN_FEHLERHILFE[pr.id]} />
+            </View>
           </ScrollView>
           <Text style={st.hinweis}>
             {tr(
-              'Allgemeine Hinweise. Ändere am besten eine Einstellung nach der anderen und teste mit einem kleinen Druck.',
-              'General advice. Ideally change one setting at a time and test with a small print.',
+              'Allgemeine Hinweise in eigenen Worten, ausführlicher in den Quellen oben. Ändere am besten eine Einstellung nach der anderen und teste mit einem kleinen Druck.',
+              'General advice in our own words, covered in more detail by the sources above. Ideally change one setting at a time and test with a small print.',
             )}
           </Text>
           <Button title={tr('Verstanden', 'Got it')} onPress={onOk} />

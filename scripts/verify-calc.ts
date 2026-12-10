@@ -3,6 +3,8 @@
 import { berechne, ergebnis, mitMwst, positionen } from '../src/lib/calc.ts';
 import { eRechnungXml } from '../src/lib/erechnung.ts';
 import { auftragCsv, auftragDateiname, datevCsv } from '../src/lib/export.ts';
+import { PROBLEME } from '../src/lib/fehlerhilfe.ts';
+import { QUELLEN_FEHLERHILFE, QUELLEN_VERSCHLEISS } from '../src/lib/quellen.ts';
 import { seedData } from '../src/lib/seed.ts';
 import type { Beleg, Data, Order } from '../src/lib/types.ts';
 
@@ -162,6 +164,11 @@ const einRund = auftragCsv(auftrag(), { ...basis, settings: { ...basis.settings,
 check('Einzelauftrag: Aufrunden im Rechenweg', [einRund.includes('Aufgerundet auf;10,50'), einRund.includes('Mindestpreis')], [true, false]);
 check('Einzelauftrag: ohne Mindestpreis keine Zusatzzeile', [ein.includes('Mindestpreis'), ein.includes('Aufgerundet')], [false, false]);
 check('Einzelauftrag: Dateiname ohne Sonderzeichen', auftragDateiname(auftrag({ teil: 'Halter: groß' })), 'SlicERP Auftrag 1 Halter- groß.csv');
+
+const ohneQuelle = PROBLEME.filter((p) => !QUELLEN_FEHLERHILFE[p.id]?.length).map((p) => p.id);
+check('Fehlerhilfe: jedes Problem hat eine Quelle', ohneQuelle, []);
+const alleQuellen = [...Object.values(QUELLEN_FEHLERHILFE).flat(), ...QUELLEN_VERSCHLEISS];
+check('Quellen: nur https-Adressen, keine verwaisten Einträge', [alleQuellen.every((q) => q.url.startsWith('https://') && !/\s/.test(q.url)), Object.keys(QUELLEN_FEHLERHILFE).filter((id) => !PROBLEME.some((p) => p.id === id))], [true, []]);
 
 console.log(fails ? `\n${fails} Prüfung(en) fehlgeschlagen` : '\nAlle Rechenprüfungen OK');
 process.exit(fails ? 1 : 0);

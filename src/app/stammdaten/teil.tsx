@@ -1,13 +1,15 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { QuellenListe } from '@/components/quellen';
 import { StockBar } from '@/components/stock';
 import { Banner, Button, Card, HeaderButton, NumField, Row, Screen, Section, SelectField, TextField } from '@/components/ui';
-import { S } from '@/constants/theme';
+import { C, S } from '@/constants/theme';
 import { confirm } from '@/lib/confirm';
 import { date, hours, num } from '@/lib/format';
 import { anzeige, tr } from '@/lib/i18n';
+import { QUELLEN_VERSCHLEISS } from '@/lib/quellen';
 import { today, uid, useData, useStore } from '@/lib/store';
 import { DUESEN, PLATTEN_TYPEN, type TeilArt, type Verschleissteil } from '@/lib/types';
 import { laufzeit, richtwert, teilName, zuruecksetzen } from '@/lib/wear';
@@ -167,6 +169,13 @@ export default function TeilEdit() {
               'The limits are guide values, not a manufacturer guarantee. Abrasive filament (carbon or glass fibre CF/GF, glow-in-the-dark, metal, wood or marble fill) can shorten the service life a lot, for brass and stainless steel nozzles to a fraction. Check nozzle and plate yourself regularly and set a lower limit if you print a lot of abrasive material.',
             )}
           />
+          <Text style={{ color: C.text3, fontSize: 12, lineHeight: 17 }}>
+            {tr(
+              'Die Stundenzahlen sind eigene, vorsichtige Schätzungen: Die Hersteller nennen keine festen Stunden. Bambu Lab behandelt Druckplatten als Verschleißteil, das ersetzt wird, wenn die Oberfläche beschädigt ist oder nicht mehr haftet; welche Düse zu welchem Filament passt und dass abrasives Filament Messingdüsen schnell verschleißt, steht in den Quellen unten.',
+              'The hours are our own cautious estimates: manufacturers give no fixed hours. Bambu Lab treats build plates as a wear part to replace when the surface is damaged or no longer holds; which nozzle suits which filament and that abrasive filament wears brass nozzles quickly is described in the sources below.',
+            )}
+          </Text>
+          <QuellenListe quellen={QUELLEN_VERSCHLEISS} />
         </Section>
 
         <Section>

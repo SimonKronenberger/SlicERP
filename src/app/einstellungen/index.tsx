@@ -87,7 +87,7 @@ export default function Einstellungen() {
       const asset = res.assets[0];
       const text = Platform.OS === 'web' && asset.file ? await asset.file.text() : await new File(asset.uri).text();
       const d = JSON.parse(text) as Data;
-      if (!d.version || !Array.isArray(d.orders) || !d.settings) throw new Error(tr('Keine gültige Sicherung.', 'Not a valid backup.'));
+      if (!d || typeof d !== 'object' || !d.version || !Array.isArray(d.orders) || !Array.isArray(d.materials) || !d.settings || typeof d.settings !== 'object') throw new Error(tr('Keine gültige Sicherung.', 'Not a valid backup.'));
       confirm(
         tr('Sicherung laden?', 'Load backup?'),
         tr(

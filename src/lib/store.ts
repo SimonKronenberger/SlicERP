@@ -277,6 +277,8 @@ export const useStore = create<Store>()(
         deleteOrder: (id) =>
           set((s) => {
             const o = s.orders.find((x) => x.id === id);
+            // Ausgestellte Rechnungen bleiben (Aufbewahrungspflicht, sonst würde ihre Nummer erneut vergeben)
+            if (o?.belege?.length) return {};
             const back = [...(o?.abgebucht ?? []), ...(o?.fehldrucke ?? []).flatMap((f) => f.abgebucht)];
             return {
               orders: s.orders.filter((x) => x.id !== id),

@@ -29,6 +29,8 @@ yarn-error.*
 # macOS
 .DS_Store
 *.pem
+# öffentlicher Schlüssel für signierte Updates gehört ins Repo (der private liegt in %USERPROFILE%/.slicerp)
+!desktop/update-key.pub.pem
 
 # local env files
 .env*.local

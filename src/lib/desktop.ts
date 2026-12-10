@@ -61,7 +61,6 @@ export interface DesktopApi {
 
   /** PDF im Ordner "Angebote" speichern und öffnen. Gibt den Pfad zurück. */
   savePdf: (html: string, fileName: string, vorlage?: string, anhang?: { name: string; text: string; ablage?: string; beschreibung?: string }) => Promise<string>;
-  openPath: (path: string) => Promise<void>;
   showInFolder: (path: string) => Promise<void>;
   /** Fehlerprotokoll im Explorer zeigen (fehlt in älteren Programmversionen) */
   fehlerLog?: () => Promise<void>;

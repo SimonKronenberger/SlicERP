@@ -5,7 +5,8 @@ import { addDays } from './format.ts';
 import type { Beleg, BelegZeile, Data } from './types';
 
 const n = (v: number | null | undefined) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
-const x = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+// Steuerzeichen sind in XML 1.0 nicht erlaubt (außer Tab und Zeilenumbruch) und würden die Datei unlesbar machen
+const x = (s: string) => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 const betrag = (v: number) => (Math.round((v + Number.EPSILON) * 100) / 100).toFixed(2);
 const tag = (iso: string) => iso.replace(/-/g, '').slice(0, 8);
 
@@ -119,7 +120,13 @@ export function eRechnungXml(beleg: Beleg, data: Data, waehrung = 'EUR'): string
     <ram:ApplicableHeaderTradeSettlement>
       <ram:InvoiceCurrencyCode>${x(waehrung)}</ram:InvoiceCurrencyCode>
       ${zahlung}
-      ${steuer(netto, mwst)}${faellig ? `\n      <ram:SpecifiedTradePaymentTerms><ram:DueDateDateTime><udt:DateTimeString format="102">${tag(faellig)}</udt:DateTimeString></ram:DueDateDateTime></ram:SpecifiedTradePaymentTerms>` : ''}
+      ${steuer(netto, mwst)}
+      ${
+        // EN 16931 (BR-CO-25): bei offenem Betrag Fälligkeitsdatum oder Zahlungsbedingungen angeben
+        faellig
+          ? `<ram:SpecifiedTradePaymentTerms><ram:DueDateDateTime><udt:DateTimeString format="102">${tag(faellig)}</udt:DateTimeString></ram:DueDateDateTime></ram:SpecifiedTradePaymentTerms>`
+          : `<ram:SpecifiedTradePaymentTerms><ram:Description>${storno ? 'Gutschrift zur Rechnung' + (beleg.bezug ? ` ${x(beleg.bezug)}` : '') : 'Zahlbar sofort ohne Abzug'}</ram:Description></ram:SpecifiedTradePaymentTerms>`
+      }
       <ram:SpecifiedTradeSettlementHeaderMonetarySummation>
         <ram:LineTotalAmount>${betrag(netto)}</ram:LineTotalAmount>
         <ram:TaxBasisTotalAmount>${betrag(netto)}</ram:TaxBasisTotalAmount>

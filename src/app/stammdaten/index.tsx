@@ -36,7 +36,10 @@ export default function Stammdaten() {
   const istFav = (h: string) => !!h.trim() && favoriten.includes(h.trim().toLowerCase());
   const knapp = data.materials.map((m) => materialStatus(data, m)).filter((x) => x.knapp);
   const extrasKnapp = data.extraItems.map((e) => extraStatus(data, e)).filter((x) => x.knapp);
-  const open = (id: string) => router.push({ pathname: `/stammdaten/${tab}`, params: { id } });
+  // Der Reiter „Lager“ hat keine eigene Bearbeiten-Seite (seine Einträge öffnen Material oder Extra)
+  const open = (id: string) => {
+    if (tab !== 'lager') router.push({ pathname: `/stammdaten/${tab}`, params: { id } });
+  };
   const openTeil = (id: string, art: 'duese' | 'platte') => router.push({ pathname: '/stammdaten/teil', params: { id, art } });
   const kunden = [...data.kunden]
     .filter((k) => !suche.trim() || `${k.name} ${k.email} ${k.adresse}`.toLowerCase().includes(suche.trim().toLowerCase()))

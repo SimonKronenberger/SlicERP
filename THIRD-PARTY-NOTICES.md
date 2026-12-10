@@ -4,10 +4,9 @@ SlicERP is licensed under GPL-3.0. It contains or uses:
 
 ## Data
 
-- **Bambu Studio** (https://github.com/bambulab/BambuStudio, AGPL-3.0): manufacturer names, product lines, print parameters, list prices and Bambu Lab colour codes in `src/lib/filament-katalog.json` and `src/lib/filament-parameter.json`, and printer model IDs, were extracted from its profiles.
+- **Bambu Studio** (https://github.com/bambulab/BambuStudio, AGPL-3.0): manufacturer names, product lines, print parameters, list prices and Bambu Lab colour codes in `src/lib/filament-katalog.json` and `src/lib/filament-parameter.json`, and printer model IDs, were extracted from its profiles. To the extent these extracted values are protected at all, they remain under the AGPL-3.0; combining them with this GPL-3.0 program is permitted by section 13 of both licenses. The scripts `scripts/filament-katalog.mjs` and `scripts/filament-parameter.mjs` show how they were extracted.
 - **SpoolmanDB** (https://github.com/Donkie/SpoolmanDB, MIT): filament colours of other manufacturers.
-- **Bambu Lab Wiki**: printer power guide values, with source shown in the program.
-
+- **Bambu Lab Wiki**: printer power guide values (measured figures only, no text), with source shown in the program.
 Product and brand names belong to their owners. SlicERP is not affiliated with them.
 
 ## Software

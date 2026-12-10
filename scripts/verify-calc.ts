@@ -147,6 +147,10 @@ check('E-Rechnung Bruttosumme', xml.includes('<ram:GrandTotalAmount>12.36</ram:G
 const storno: Beleg = { ...beleg, art: 'storno', nr: 'R-2026-002', bezug: 'R-2026-001', grund: 'Test', zeilen: zeilen.map((z) => ({ ...z, betrag: -z.betrag })), netto: -10.39, mwst: -1.97, brutto: -12.36 };
 const xs = eRechnungXml(storno, mw, 'EUR');
 check('Storno als Gutschrift 381 mit positiver Summe', [xs.includes('<ram:TypeCode>381</ram:TypeCode>'), xs.includes('<ram:GrandTotalAmount>12.36</ram:GrandTotalAmount>')], [true, true]);
+// BR-CO-25: ohne Zahlungsziel stehen Zahlungsbedingungen drin; Steuerzeichen aus Eingaben fliegen raus (sonst kein gültiges XML)
+const ohneZiel = eRechnungXml({ ...beleg, kunde: 'A\u0001B & <C>' }, { ...mw, settings: { ...mw.settings, absender: 'Test', zahlungszielTage: 0 } } as Data, 'EUR');
+check('E-Rechnung: Zahlungsbedingungen ohne Zahlungsziel', [ohneZiel.includes('<ram:SpecifiedTradePaymentTerms>'), ohneZiel.includes('Zahlbar sofort')], [true, true]);
+check('E-Rechnung: Steuerzeichen entfernt, Sonderzeichen maskiert', [ohneZiel.includes('\u0001'), ohneZiel.includes('AB &amp; &lt;C&gt;')], [false, true]);
 const dv = datevCsv({ ...mw, orders: [auftrag({ belege: [beleg, storno] })] });
 check('DATEV: Rechnung S, Storno H', [dv.includes('12,36;S'), dv.includes('12,36;H')], [true, true]);
 

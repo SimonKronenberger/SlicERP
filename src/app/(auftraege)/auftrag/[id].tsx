@@ -343,7 +343,15 @@ export default function AuftragDetail() {
                   title={tr('Löschen', 'Delete')}
                   kind="danger"
                   onPress={() =>
-                    confirm(
+                    order.belege?.length
+                      ? info(
+                          tr('Auftrag hat Rechnungen', 'Order has invoices'),
+                          tr(
+                            `Zu diesem Auftrag gibt es ausgestellte Belege (${order.belege.map((b) => b.nr).join(', ')}). Sie müssen aufbewahrt werden und ihre Nummern dürfen nicht neu vergeben werden, deshalb lässt sich der Auftrag nicht löschen. Stornieren und archivieren geht.`,
+                            `This order has issued documents (${order.belege.map((b) => b.nr).join(', ')}). They must be kept and their numbers must not be reused, so the order cannot be deleted. You can cancel and archive it.`,
+                          ),
+                        )
+                      : confirm(
                       tr('Auftrag löschen?', 'Delete order?'),
                       tr(
                         `Nr. ${order.nr} „${order.teil}“ wird entfernt.${order.abgebucht?.length ? ' Abgebuchtes Filament kommt zurück auf die Spulen.' : ''}`,

@@ -69,7 +69,6 @@ You slice as usual. When you hit **Print** in Bambu Studio or OrcaSlicer, SlicER
 | 📍 **Storage places** | Name your own places for spools and parts |
 | 🛡️ **Data protection** | Nothing is overwritten if the data file can't be read; daily backups can be restored from the program; changes from a second PC create a conflict copy |
 | ⚡ **Quick calculator, table view** | A first price without creating an order; dense order table on the PC; favourite brands and manufacturer list prices |
-
 | 👀 **Several PCs** | Only one PC edits at a time, the others see the data read-only; editing can be taken over |
 | 🔌 **Interface** | Optional read-only access for other programs on the same PC |
 
@@ -171,7 +170,7 @@ No data from your orders, customers or stock leaves your PC. It needs no account
 Yes – put your data in a shared folder under *Settings → Storage location* and pick the same folder on the second PC. Just don't edit on both at the same time.
 
 **Is there a Mac or iPhone version?**
-Not at the moment – Windows only.
+No released one – the download is for Windows. A Mac build can be made from the source, but it is experimental and untested (see [MAC.md](MAC.md)). There is no iPhone version.
 
 **Can I use other slicers?**
 Bambu Studio and OrcaSlicer are supported. Orders can always be entered by hand.
@@ -195,6 +194,8 @@ node scripts/build-desktop.mjs --dist --weitergabe
 The installer ends up in `desktop/release-weitergabe`. Built with Expo / React Native Web, Electron and electron-builder; all dependencies are listed in `package.json` and `desktop/package.json`. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Bugs and ideas: [open an issue](../../issues).
 
 ## License
+
+Copyright © 2026 [SimonKronenberger](https://github.com/SimonKronenberger) and contributors.
 
 SlicERP is **open source** under the [GNU General Public License v3.0](LICENSE): use it privately or commercially, study it, change it and pass it on; if you distribute a changed version, its source must be available under the same license. Provided as is, without warranty. Prices, invoices and tax data are suggestions – check them yourself; SlicERP is not accounting software. SlicERP is not affiliated with or endorsed by Bambu Lab or the OrcaSlicer project.
 

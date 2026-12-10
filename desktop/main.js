@@ -1,6 +1,6 @@
 // SlicERP für Windows: zeigt die Web-Version der App (Ordner app/) und verbindet sie
 // mit OneDrive (Datendatei), Bambu Studio und OrcaSlicer (Start, Export- und Druck-Erkennung, Spulen-Bibliothek) und dem PDF-Ordner.
-const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, nativeImage, net, protocol, shell } = require('electron');
+const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, nativeImage, net, protocol, session, shell } = require('electron');
 const { execFile, spawn } = require('node:child_process');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
@@ -253,14 +253,39 @@ function watchBambuStart() {
 // ---------- App-Dateien über app:// ausliefern (Router-Pfade fallen auf index.html zurück) ----------
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
+// Die Oberfläche darf nur eigene Skripte laden und nichts aus dem Netz nachladen (ab 1.4.2)
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'";
+const APP_ORIGIN = 'app://local';
+
 function serveApp() {
-  protocol.handle('app', (req) => {
-    const rel = decodeURIComponent(new URL(req.url).pathname);
+  protocol.handle('app', async (req) => {
+    let rel = '/';
+    try {
+      rel = decodeURIComponent(new URL(req.url).pathname);
+    } catch {}
     let file = path.normalize(path.join(APP_DIR, rel));
-    if (!file.startsWith(APP_DIR) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(APP_DIR, 'index.html');
-    return net.fetch(pathToFileURL(file).toString());
+    if (!file.startsWith(APP_DIR + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(APP_DIR, 'index.html');
+    const res = await net.fetch(pathToFileURL(file).toString());
+    if (!/\.html?$/i.test(file)) return res;
+    const headers = new Headers(res.headers);
+    headers.set('Content-Security-Policy', CSP);
+    return new Response(res.body, { status: res.status, headers });
   });
 }
+
+/** IPC nur von der eigenen Oberfläche annehmen (nicht von fremden Seiten oder eingebetteten Frames) */
+const vonApp = (e) => {
+  const url = e?.senderFrame?.url ?? '';
+  return url === APP_ORIGIN || url.startsWith(`${APP_ORIGIN}/`);
+};
+function handle(kanal, fn) {
+  ipcMain.handle(kanal, (e, ...args) => {
+    if (!vonApp(e)) throw new Error('Nicht erlaubt');
+    return fn(e, ...args);
+  });
+}
+/** Nur geslicte Dateien (.gcode, .3mf) dürfen gelesen bzw. an den Slicer übergeben werden */
+const istSlicerPfad = (p) => typeof p === 'string' && path.isAbsolute(p) && /\.(gcode|3mf)$/i.test(p);
 
 // ---------- Version ----------
 // Electron und der Installer kennen nur x.y.z. Für Nachbesserungen wie 1.3.1.1 steht die volle Nummer in version.json;
@@ -426,7 +451,12 @@ const istDatenDatei = (t) => {
   }
 };
 const zeitstempel = () => new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
-const nurName = (name) => (typeof name === 'string' && name && path.basename(name) === name ? name : null);
+const nurName = (name) => (typeof name === 'string' && name && name !== '.' && name !== '..' && path.basename(name) === name ? name : null);
+/** Dateiname ohne Zeichen, die Windows nicht erlaubt, und nie nur aus Punkten (sonst Ordner darüber) */
+const sichererName = (name, ersatz) => {
+  const n = String(name ?? '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').trim();
+  return n && !/^\.+$/.test(n) ? n : ersatz;
+};
 
 async function dateiInfo(dir, name) {
   const p = path.join(dir, name);
@@ -459,7 +489,10 @@ async function uebernehmen(quelle, vorher) {
   if (anderer) throw new Error(tr(`Nur lesen: ${anderer} bearbeitet gerade.`, `Read only: ${anderer} is editing.`));
   await fsp.mkdir(BACKUP_DIR, { recursive: true });
   if (fs.existsSync(DATA_FILE)) await fsp.copyFile(DATA_FILE, path.join(BACKUP_DIR, `${vorher} ${zeitstempel()}.json`));
-  await (schreibKette = schreibKette.then(() => writeDataJetzt(text, true)).catch((e) => logFehler(`Übernehmen: ${e?.message || e}`)));
+  // Fehler beim Schreiben an den Aufrufer weitergeben (sonst meldet die Oberfläche Erfolg, obwohl nichts übernommen wurde)
+  const r = schreibKette.then(() => writeDataJetzt(text, true));
+  schreibKette = r.catch((e) => logFehler(`Übernehmen: ${e?.message || e}`));
+  await r;
   lesefehler = null;
   lastWritten = text;
 }
@@ -591,7 +624,7 @@ function apiSetzen(an) {
 async function saveText(unterordner, fileName, text, oeffnen) {
   const dir = unterordner ? path.join(PDF_DIR, nurName(unterordner) ?? 'Export') : PDF_DIR;
   await fsp.mkdir(dir, { recursive: true });
-  const target = path.join(dir, String(fileName).replace(/[<>:"/\\|?*]/g, '_'));
+  const target = path.join(dir, sichererName(fileName, 'Export.txt'));
   // CSV für Excel: mit BOM, damit Umlaute stimmen
   await fsp.writeFile(target, (/\.csv$/i.test(target) ? '\ufeff' : '') + text, 'utf8');
   if (oeffnen && !TEST) shell.showItemInFolder(target);
@@ -945,14 +978,21 @@ function watchPrintDir(PRINT_DIR, slicer) {
 }
 
 // ---------- PDF ----------
+let pdfOffline = false;
 /** HTML → PDF; mit Briefpapier (PDF, JPG oder PNG aus dem Ordner Vorlagen) liegt der Inhalt auf dem Briefpapier */
 async function savePdf(html, fileName, vorlage, anhang) {
   await fsp.mkdir(PDF_DIR, { recursive: true });
-  const safe = fileName.replace(/[<>:"/\\|?*]/g, '_');
+  const safe = sichererName(fileName, 'Dokument.pdf');
   const target = path.join(PDF_DIR, safe);
   const tmpHtml = path.join(app.getPath('temp'), `druckkalkulator-${Date.now()}.html`);
-  await fsp.writeFile(tmpHtml, html, 'utf8');
-  const pdfWin = new BrowserWindow({ show: false, webPreferences: { javascript: false } });
+  await fsp.writeFile(tmpHtml, String(html), 'utf8');
+  // Eigene Sitzung ohne Netz: Dokumente laden nichts aus dem Internet nach (kein Tracking über Bild-Adressen)
+  const pdfSession = session.fromPartition('slicerp-pdf');
+  if (!pdfOffline) {
+    pdfSession.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !/^(file|data):/i.test(d.url) }));
+    pdfOffline = true;
+  }
+  const pdfWin = new BrowserWindow({ show: false, webPreferences: { javascript: false, session: pdfSession, sandbox: true } });
   try {
     await pdfWin.loadFile(tmpHtml);
     let pdf = await pdfWin.webContents.printToPDF({ pageSize: 'A4', printBackground: true, preferCSSPageSize: true });
@@ -988,7 +1028,7 @@ async function mitAnhang(pdfBytes, anhang) {
 }
 
 /** Nur Dateinamen im Ordner Vorlagen zulassen */
-const vorlagePfad = (name) => (typeof name === 'string' && name && path.basename(name) === name ? path.join(VORLAGEN_DIR, name) : null);
+const vorlagePfad = (name) => (nurName(name) && /\.(pdf|jpe?g|png)$/i.test(name) ? path.join(VORLAGEN_DIR, name) : null);
 
 /**
  * Legt jede Seite des Dokuments auf das Briefpapier. PDF-Briefpapier: Seite 1 für die erste Seite, Seite 2 (falls vorhanden)
@@ -1419,11 +1459,11 @@ function createWindow() {
     if (/^https?:/.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
+  // Das Fenster bleibt immer in der App; Webseiten gehen in den Browser, alles andere wird nicht geöffnet
   win.webContents.on('will-navigate', (e, url) => {
-    if (/^https?:/.test(url)) {
-      e.preventDefault();
-      shell.openExternal(url);
-    }
+    if (url === APP_ORIGIN || url.startsWith(`${APP_ORIGIN}/`)) return;
+    e.preventDefault();
+    if (/^https?:/i.test(url)) shell.openExternal(url);
   });
   win.webContents.on('before-input-event', (_e, input) => {
     if (input.type === 'keyDown' && input.key === 'F12') win.webContents.toggleDevTools();
@@ -1432,33 +1472,36 @@ function createWindow() {
   win.loadURL('app://local/');
 }
 
-ipcMain.handle('data-path', () => DATA_FILE);
-ipcMain.handle('version', () => VERSION);
-ipcMain.handle('read-data', () => readData());
-ipcMain.handle('read-data-info', () => readDataInfo());
-ipcMain.handle('pc-name', () => PC_NAME);
-ipcMain.handle('sicherungen-get', () => sicherungenListe());
-ipcMain.handle('sicherung-zurueck', (_e, name) => sicherungZurueck(name));
-ipcMain.handle('sicherung-ordner', () => {
+handle('data-path', () => DATA_FILE);
+handle('version', () => VERSION);
+handle('read-data', () => readData());
+handle('read-data-info', () => readDataInfo());
+handle('pc-name', () => PC_NAME);
+handle('sicherungen-get', () => sicherungenListe());
+handle('sicherung-zurueck', (_e, name) => sicherungZurueck(name));
+handle('sicherung-ordner', () => {
   fs.mkdirSync(BACKUP_DIR, { recursive: true });
   return shell.openPath(BACKUP_DIR);
 });
-ipcMain.handle('fassungen-get', () => zweiteFassungen());
-ipcMain.handle('fassung-uebernehmen', (_e, name) => fassungUebernehmen(name));
-ipcMain.handle('fassung-weg', (_e, name) => fassungWeg(name));
-ipcMain.handle('fassung-zeigen', (_e, name) => {
+handle('fassungen-get', () => zweiteFassungen());
+handle('fassung-uebernehmen', (_e, name) => fassungUebernehmen(name));
+handle('fassung-weg', (_e, name) => fassungWeg(name));
+handle('fassung-zeigen', (_e, name) => {
   const n = nurName(name);
   if (n) shell.showItemInFolder(path.join(DATA_DIR, n));
 });
-ipcMain.handle('andere-pcs', () => anderePcs());
-ipcMain.handle('sperre-get', () => sperreStand());
-ipcMain.handle('sperre-uebernehmen', () => bearbeitungUebernehmen());
-ipcMain.handle('api-get', () => apiStand());
-ipcMain.handle('api-set', (_e, an) => apiSetzen(an));
-ipcMain.handle('save-text', (_e, ordner, name, text, oeffnen) => saveText(ordner, name, text, oeffnen));
-ipcMain.handle('write-data', (_e, text) => writeData(text));
-ipcMain.handle('read-file', (_e, p) => fsp.readFile(p));
-ipcMain.handle('pick-sliced', async () => {
+handle('andere-pcs', () => anderePcs());
+handle('sperre-get', () => sperreStand());
+handle('sperre-uebernehmen', () => bearbeitungUebernehmen());
+handle('api-get', () => apiStand());
+handle('api-set', (_e, an) => apiSetzen(an));
+handle('save-text', (_e, ordner, name, text, oeffnen) => saveText(ordner, name, text, oeffnen));
+handle('write-data', (_e, text) => writeData(text));
+handle('read-file', async (_e, p) => {
+  if (!istSlicerPfad(p)) throw new Error(tr('Nur geslicte Dateien (.gcode, .3mf) können gelesen werden.', 'Only sliced files (.gcode, .3mf) can be read.'));
+  return fsp.readFile(p);
+});
+handle('pick-sliced', async () => {
   const r = await dialog.showOpenDialog(win, {
     title: tr('Geslicte Datei aus dem Slicer', 'Sliced file from your slicer'),
     defaultPath: (await ordnerStand()).eigene.find((o) => o.da)?.pfad ?? (await watchFolders())[0],
@@ -1467,9 +1510,9 @@ ipcMain.handle('pick-sliced', async () => {
   });
   return r.canceled ? null : r.filePaths[0];
 });
-ipcMain.handle('slicers', () => installierteSlicer());
-ipcMain.handle('ordner-get', () => ordnerStand());
-ipcMain.handle('ordner-add', async () => {
+handle('slicers', () => installierteSlicer());
+handle('ordner-get', () => ordnerStand());
+handle('ordner-add', async () => {
   const r = await dialog.showOpenDialog(win, { title: tr('Ordner mit geslicten Dateien', 'Folder with sliced files'), properties: ['openDirectory'] });
   const neu = r.canceled ? null : r.filePaths[0];
   if (neu && !eigeneOrdner.some((o) => o.toLowerCase() === neu.toLowerCase())) {
@@ -1479,49 +1522,53 @@ ipcMain.handle('ordner-add', async () => {
   }
   return ordnerStand();
 });
-ipcMain.handle('ordner-remove', async (_e, p) => {
+handle('ordner-remove', async (_e, p) => {
   eigeneOrdner = eigeneOrdner.filter((o) => o !== p);
   await speichereOrdner();
   waechterStarten();
   return ordnerStand();
 });
-ipcMain.handle('start-slicer', (_e, id) => startSlicer(id));
-ipcMain.handle('open-in-slicer', (_e, p, id) => fs.existsSync(p) && startSlicer(id, [p]));
-ipcMain.handle('set-sprache', (_e, s) => {
+handle('start-slicer', (_e, id) => startSlicer(id));
+handle('open-in-slicer', (_e, p, id) => istSlicerPfad(p) && fs.existsSync(p) && startSlicer(id, [p]));
+handle('set-sprache', (_e, s) => {
   sprache = s === 'en' ? 'en' : 'de';
   if (tray) updateTray();
 });
-ipcMain.handle('save-pdf', (_e, html, name, vorlage, anhang) => savePdf(html, name, vorlage, anhang));
-ipcMain.handle('vorlage-waehlen', (_e, fuer) => vorlageWaehlen(fuer));
-ipcMain.handle('vorlage-da', (_e, name) => {
+handle('save-pdf', (_e, html, name, vorlage, anhang) => savePdf(html, name, vorlage, anhang));
+handle('vorlage-waehlen', (_e, fuer) => vorlageWaehlen(fuer));
+handle('vorlage-da', (_e, name) => {
   const p = vorlagePfad(name);
   return Boolean(p && fs.existsSync(p));
 });
-ipcMain.handle('vorlage-zeigen', (_e, name) => {
+handle('vorlage-zeigen', (_e, name) => {
   const p = vorlagePfad(name);
   return p && fs.existsSync(p) ? shell.openPath(p) : null;
 });
-ipcMain.handle('speicherort-get', () => speicherortStand());
-ipcMain.handle('speicherort-waehlen', () => speicherortWaehlen());
-ipcMain.handle('speicherort-setzen', (_e, root, modus) => speicherortSetzen(root, modus));
-ipcMain.handle('bambu-get', (_e, id) => bambuGet(id));
-ipcMain.handle('bambu-set', (_e, id, v) => bambuSet(id, v));
-ipcMain.handle('ams', (_e, id) => amsAbfragen(id));
-ipcMain.handle('open-path', (_e, p) => shell.openPath(p));
-ipcMain.handle('show-in-folder', (_e, p) => shell.showItemInFolder(p));
-ipcMain.handle('fehler-log', async () => {
+handle('speicherort-get', () => speicherortStand());
+handle('speicherort-waehlen', () => speicherortWaehlen());
+handle('speicherort-setzen', (_e, root, modus) => {
+  if (root !== null && !(typeof root === 'string' && path.isAbsolute(root))) throw new Error('Ungültiger Ordner');
+  return speicherortSetzen(root, modus === 'mitnehmen' ? 'mitnehmen' : 'verwenden');
+});
+handle('bambu-get', (_e, id) => bambuGet(id));
+handle('bambu-set', (_e, id, v) => bambuSet(id, v));
+handle('ams', (_e, id) => amsAbfragen(id));
+handle('show-in-folder', (_e, p) => {
+  if (typeof p === 'string' && path.isAbsolute(p)) shell.showItemInFolder(p);
+});
+handle('fehler-log', async () => {
   // Datei anlegen, falls noch nichts protokolliert wurde, damit der Explorer sie markieren kann
   await fsp.appendFile(FEHLER_LOG, '').catch(() => {});
   shell.showItemInFolder(FEHLER_LOG);
 });
-ipcMain.handle('begleiter-get', () => begleiter);
-ipcMain.handle('begleiter-set', (_e, aktiv) => setBegleiter(aktiv));
-ipcMain.handle('update-aktiv', () => UPDATE_AKTIV);
-ipcMain.handle('update-auto-get', () => updateAuto());
-ipcMain.handle('update-auto-set', (_e, v) => setUpdateAuto(v));
-ipcMain.handle('update-pruefen', () => updatePruefen());
-ipcMain.handle('update-letztes', () => updateFuersFenster(updateInfo)); // Fenster fragt beim Laden nach, falls die Meldung vorher kam
-ipcMain.handle('update-installieren', () => updateInstallieren());
+handle('begleiter-get', () => begleiter);
+handle('begleiter-set', (_e, aktiv) => setBegleiter(aktiv));
+handle('update-aktiv', () => UPDATE_AKTIV);
+handle('update-auto-get', () => updateAuto());
+handle('update-auto-set', (_e, v) => setUpdateAuto(v));
+handle('update-pruefen', () => updatePruefen());
+handle('update-letztes', () => updateFuersFenster(updateInfo)); // Fenster fragt beim Laden nach, falls die Meldung vorher kam
+handle('update-installieren', () => updateInstallieren());
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {

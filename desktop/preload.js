@@ -53,7 +53,6 @@ contextBridge.exposeInMainWorld('desktop', {
   openInSlicer: (p, id) => ipcRenderer.invoke('open-in-slicer', p, id),
   setSprache: (s) => ipcRenderer.invoke('set-sprache', s),
   savePdf: (html, name, vorlage, anhang) => ipcRenderer.invoke('save-pdf', html, name, vorlage, anhang),
-  openPath: (p) => ipcRenderer.invoke('open-path', p),
   showInFolder: (p) => ipcRenderer.invoke('show-in-folder', p),
   fehlerLog: () => ipcRenderer.invoke('fehler-log'),
   vorlageWaehlen: (fuer) => ipcRenderer.invoke('vorlage-waehlen', fuer),

@@ -341,9 +341,7 @@ export default function Einstellungen() {
         title={tr('Daten', 'Data')}
         footer={
           desktop
-            ? WEITERGABE
-              ? tr('Die Daten liegen in deinem Ordner Dokumente\\SlicERP (siehe unten links), mit täglicher Sicherung.', 'Your data is stored in Documents\\SlicERP (see bottom left), with a daily backup.')
-              : 'Die Daten liegen in OneDrive (siehe unten links), mit täglicher Sicherung.'
+            ? tr('Die Daten liegen am Speicherort weiter oben (auch unten links zu sehen), mit täglicher Sicherung.', 'Your data is stored at the storage location further up (also shown bottom left), with a daily backup.')
             : tr('Alles liegt nur auf diesem Gerät. Sicherung regelmäßig in Dateien/OneDrive ablegen.', 'Everything is stored on this device only. Save a backup to Files/cloud regularly.')
         }>
         <Card>

@@ -31,6 +31,9 @@ First open-source release (GPL-3.0), new logo.
 - Characters that are not allowed in XML no longer break the e-invoice data.
 - A failed save while taking over editing from another PC is now reported instead of shown as success.
 - Restoring a backup checks that the file really is a SlicERP backup.
+- In the introduction, a filament or extra that was filled in but not saved is no longer lost when moving on.
+- Daily backups and conflict copies are named in local time instead of UTC.
+- The hints about the data and PDF folder refer to the chosen storage location.
 
 ## 1.4.1 – 2026-12-07
 

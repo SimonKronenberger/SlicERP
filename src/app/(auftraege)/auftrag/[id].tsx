@@ -17,7 +17,6 @@ import { DOCS, exportPdf, type DocType } from '@/lib/pdf';
 import { confirm, info } from '@/lib/confirm';
 import { desktop } from '@/lib/desktop';
 import { problemName } from '@/lib/fehlerhilfe';
-import { WEITERGABE } from '@/lib/edition';
 import { meldeFehlend, zuExtra, zuMaterial } from '@/lib/goto';
 import { anzeige, cur, tr } from '@/lib/i18n';
 import { auftragsWarnungen } from '@/lib/stock';
@@ -141,9 +140,7 @@ export default function AuftragDetail() {
   };
 
   const pdfOrt = desktop
-    ? WEITERGABE
-      ? tr('PDFs landen in deinem Ordner Dokumente › SlicERP › PDF und öffnen sich direkt.', 'PDFs are saved to Documents › SlicERP › PDF and open right away.')
-      : 'PDFs landen in OneDrive unter 3D-Druck › Kalkulation › Angebote und öffnen sich direkt.'
+    ? tr('PDFs landen im PDF-Ordner deines Speicherorts (Einstellungen → Speicherort) und öffnen sich direkt.', 'PDFs are saved to the PDF folder of your storage location (Settings → Storage location) and open right away.')
     : tr('Das PDF öffnet das Teilen-Menü: in Dateien sichern, per Mail oder Messenger senden.', 'The PDF opens the share menu: save to Files, send by mail or messenger.');
   const abbuchStatus = data.settings.abbuchenBei === 'Auftrag' ? tr('„Auftrag“, ', '“Order”, ') : '';
 

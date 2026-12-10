@@ -3,7 +3,7 @@
 // Jede Eingabe wird sofort gespeichert, die Einführung lässt sich jederzeit unter Einstellungen erneut öffnen.
 // Alle Texte zweisprachig über tr(deutsch, englisch).
 import { router } from 'expo-router';
-import React, { useEffect, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Image, Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -37,6 +37,15 @@ const useGeladen = () =>
     () => (einmalGeladen ||= useStore.persist.hasHydrated()),
     () => false,
   );
+
+/** Beim Verlassen eines Schritts (Weiter, Zurück, Später) noch einmal ausführen, z. B. ein ausgefülltes, nicht gesichertes Formular speichern */
+function useBeimVerlassen(fn: () => void) {
+  const ref = useRef(fn);
+  useEffect(() => {
+    ref.current = fn;
+  });
+  useEffect(() => () => ref.current(), []);
+}
 
 /** Nach dem Neustart wegen eines neuen Speicherorts an derselben Stelle weitermachen */
 const fortsetzenBei = () => {
@@ -870,7 +879,8 @@ function Filament() {
     setF(leerForm);
     setN((x) => x + 1);
   };
-  const setSpule = (i: number, patch: Partial<(typeof f.spulen)[number]>) => setF({ ...f, spulen: f.spulen.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
+  useBeimVerlassen(speichern);
+  const setSpule =(i: number, patch: Partial<(typeof f.spulen)[number]>) => setF({ ...f, spulen: f.spulen.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
   return (
     <>
       <P>
@@ -955,6 +965,7 @@ function Extras() {
     setF(leerForm);
     setN((x) => x + 1);
   };
+  useBeimVerlassen(speichern);
   const stk = tr('Stk', 'pcs');
   return (
     <>

@@ -416,7 +416,7 @@ async function writeDataJetzt(text, ohnePruefung = false) {
         fremdOk = false; // halb synchronisiert: dann doch speichern, die Datei wäre sonst kaputt
       }
       if (fremdOk) {
-        const name = `daten-konflikt ${PC_NAME} ${new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19)}.json`;
+        const name = `daten-konflikt ${PC_NAME} ${zeitstempel()}.json`;
         await fsp.writeFile(path.join(DATA_DIR, name), text, 'utf8');
         lastWritten = aufPlatte;
         logFehler(`Konflikt: Datei wurde von außen geändert, eigener Stand als ${name} abgelegt`);
@@ -427,7 +427,7 @@ async function writeDataJetzt(text, ohnePruefung = false) {
     }
   }
   // eine Sicherung pro Tag, die letzten 30 bleiben
-  const today = new Date().toISOString().slice(0, 10);
+  const today = zeitstempel().slice(0, 10);
   const backup = path.join(BACKUP_DIR, `daten ${today}.json`);
   if (fs.existsSync(DATA_FILE) && !fs.existsSync(backup)) {
     await fsp.mkdir(BACKUP_DIR, { recursive: true });
@@ -450,7 +450,11 @@ const istDatenDatei = (t) => {
     return false;
   }
 };
-const zeitstempel = () => new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
+// Ortszeit wie im Programm (nicht UTC), sonst trägt die Sicherung nach Mitternacht das Datum vom Vortag
+function zeitstempel(d = new Date()) {
+  const z = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}-${z(d.getMinutes())}-${z(d.getSeconds())}`;
+}
 const nurName = (name) => (typeof name === 'string' && name && name !== '.' && name !== '..' && path.basename(name) === name ? name : null);
 /** Dateiname ohne Zeichen, die Windows nicht erlaubt, und nie nur aus Punkten (sonst Ordner darüber) */
 const sichererName = (name, ersatz) => {

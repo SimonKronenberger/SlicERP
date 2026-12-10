@@ -23,9 +23,13 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: node scripts/build-desktop.mjs --dist --weitergabe
+      # Prüfsummen (SHA256SUMS.txt) und Stücklisten (CycloneDX) neben die Installer
+      - run: node scripts/release-dateien.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: SlicERP-${{ matrix.os }}
           path: |
             desktop/release-weitergabe/*.exe
             desktop/release-weitergabe/*.dmg
+            desktop/release-weitergabe/SHA256SUMS.txt
+            desktop/release-weitergabe/*.cdx.json

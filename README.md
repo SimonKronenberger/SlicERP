@@ -66,7 +66,7 @@ You slice as usual. When you hit **Print** in Bambu Studio or OrcaSlicer, SlicER
 | 📤 **Export** | Orders and invoices as CSV, booking list in the DATEV column layout (without DATEV header line), single order as CSV |
 | ➕ **More on an order** | Rush surcharge, occupancy fee, platform / payment fees, extra line items, graduated prices |
 | 🧱 **Batch printing** | Several orders on one build plate: setup time split evenly, print time by part weight |
-| 📍 **Storage places** | Name your own places for spools and parts |
+| 📍 **Storage places** | Name your own places for spools and parts, nested if you like (shelf › compartment) |
 | 🛡️ **Data protection** | Nothing is overwritten if the data file can't be read; daily backups can be restored from the program; changes from a second PC create a conflict copy |
 | ⚡ **Quick calculator, table view** | A first price without creating an order; dense order table on the PC; favourite brands and manufacturer list prices |
 | 👀 **Several PCs** | Only one PC edits at a time, the others see the data read-only; editing can be taken over |

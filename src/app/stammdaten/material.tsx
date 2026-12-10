@@ -13,6 +13,7 @@ import { herstellerParameter, PARAMETER_STAND, UVP_STAND, uvpVon, HERSTELLER, he
 import { eur, num } from '@/lib/format';
 import { cur, tr } from '@/lib/i18n';
 import { bestandFremd, materialStatus, mindest } from '@/lib/stock';
+import { sortiert } from '@/lib/lagerorte';
 import { uid, useData, useStore } from '@/lib/store';
 import { KLASSEN, type DruckParameter, type Material, type Spool } from '@/lib/types';
 
@@ -54,7 +55,7 @@ export default function MaterialEdit() {
   const uvp = uvpVon(m);
   const kg = kgPreis({ ...m, uvpKg: uvp?.kg ?? null });
   const fLager = useFunktion('lagerorte');
-  const lagerorte = data.settings.lagerorte ?? [];
+  const lagerorte = sortiert(data.settings.lagerorte ?? []);
   const setSettings = useStore((x) => x.setSettings);
   const favoriten = data.settings.favoriten ?? [];
   const istFav = (h: string) => !!h.trim() && favoriten.some((f) => f.toLowerCase() === h.trim().toLowerCase());

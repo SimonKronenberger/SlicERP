@@ -9,6 +9,7 @@ import { confirm } from '@/lib/confirm';
 import { eur, num } from '@/lib/format';
 import { cur, tr } from '@/lib/i18n';
 import { extraStatus } from '@/lib/stock';
+import { sortiert } from '@/lib/lagerorte';
 import { uid, useData, useStore } from '@/lib/store';
 import type { ExtraItem } from '@/lib/types';
 
@@ -23,7 +24,7 @@ export default function ExtraEdit() {
   const st = extraStatus(data, x);
   const stk = tr('Stk', 'pcs');
   const fLager = useFunktion('lagerorte');
-  const lagerorte = data.settings.lagerorte ?? [];
+  const lagerorte = sortiert(data.settings.lagerorte ?? []);
 
   const save = () => {
     const name = x.name.trim();

@@ -93,7 +93,7 @@ export default function Auftraege() {
           headerLeft: () => <HeaderButton title="Import" onPress={importSlicer} />,
           headerRight: () => (
             <View style={{ flexDirection: 'row', gap: S.md }}>
-              {desktop ? <HeaderButton title={SLICER_NAME[data.settings.slicer ?? 'bambu']} onPress={() => desktop!.startSlicer(data.settings.slicer)} /> : null}
+              {desktop && !desktop.web ? <HeaderButton title={SLICER_NAME[data.settings.slicer ?? 'bambu']} onPress={() => desktop!.startSlicer(data.settings.slicer)} /> : null}
               <HeaderButton title={tr('Neu', 'New')} onPress={() => router.push({ pathname: '/bearbeiten', params: { id: 'neu' } })} />
             </View>
           ),

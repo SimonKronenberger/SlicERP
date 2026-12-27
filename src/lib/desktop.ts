@@ -2,6 +2,8 @@
 import type { AmsSlot, BambuVerbindung, Slicer } from './types';
 
 export interface DesktopApi {
+  /** Server-Fassung im Browser (Linux): kein Slicer auf dem Gerät, Dateien liegen auf dem Server */
+  web?: boolean;
   /** Pfad der Datendatei (im OneDrive-Ordner) */
   dataPath: () => Promise<string>;
   /** Versionsnummer des installierten Programms, z. B. 1.1.0 */

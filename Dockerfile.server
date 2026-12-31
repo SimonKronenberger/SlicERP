@@ -1,0 +1,25 @@
+# SlicERP als Browser-Anwendung für Linux-Server (Docker)
+#   docker build -f Dockerfile.server -t slicerp .
+FROM node:24-bookworm AS web
+WORKDIR /src
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY . .
+# weitergabe = leere Startdaten mit Einführung; eigen = Startdaten aus seed.ts
+ARG EDITION=weitergabe
+ENV EXPO_PUBLIC_EDITION=$EDITION CI=1
+RUN npx expo export -p web --clear
+
+FROM node:24-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends chromium fonts-liberation fonts-noto-color-emoji tini \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /srv
+COPY server/package.json ./
+RUN npm install --omit=dev --no-audit --no-fund
+COPY server/server.js server/desktop-web.js ./
+COPY --from=web /src/dist ./app
+ENV PORT=8100 DATA_ROOT=/data APP_DIR=/srv/app CHROME_BIN=/usr/bin/chromium
+VOLUME /data
+EXPOSE 8100
+ENTRYPOINT ["tini", "--"]
+CMD ["node", "server.js"]

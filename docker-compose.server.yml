@@ -1,0 +1,15 @@
+services:
+  slicerp:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    image: slicerp:latest
+    container_name: slicerp
+    restart: unless-stopped
+    ports:
+      - "8100:8100"
+    volumes:
+      - ./daten:/data
+    environment:
+      TZ: Europe/Berlin
+      

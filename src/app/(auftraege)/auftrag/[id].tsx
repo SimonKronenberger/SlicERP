@@ -281,7 +281,7 @@ export default function AuftragDetail() {
               </Section>
             ) : null}
 
-            {desktop && order.datei ? (
+            {desktop && !desktop.web && order.datei ? (
               <Section title={tr('Slicer-Datei', 'Slicer file')} footer={order.datei}>
                 <ButtonRow>
                   <Button

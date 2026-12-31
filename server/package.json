@@ -1,0 +1,14 @@
+{
+  "name": "slicerp-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SlicERP im Browser: Server für Linux (Daten, PDF, Bambu-Drucker)",
+  "main": "server.js",
+  "license": "GPL-3.0-only",
+  "dependencies": {
+    "basic-ftp": "^5.0.5",
+    "mqtt": "^5.10.0",
+    "pdf-lib": "^1.17.1",
+    "puppeteer-core": "^24.0.0"
+  }
+}

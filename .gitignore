@@ -53,3 +53,4 @@ weitergabe/*.exe
 desktop/node_modules/
 desktop/icon.png
 weitergabe-test/
+daten/

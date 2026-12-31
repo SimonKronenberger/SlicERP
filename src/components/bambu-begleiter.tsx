@@ -14,7 +14,7 @@ export function BambuBegleiter({ footer }: { footer?: string }) {
     desktop.getBegleiter().then(setAktiv);
     return desktop.onBegleiterChanged(setAktiv);
   }, []);
-  if (!desktop) return null;
+  if (!desktop || desktop.web) return null;
   return (
     <Section
       title={tr('Begleiter', 'Companion')}

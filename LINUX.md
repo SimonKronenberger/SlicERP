@@ -7,6 +7,7 @@ docker compose -f docker-compose.server.yml up -d --build
 ```
 
 Daten, Sicherungen, PDFs, Briefpapier und Drucker-Zugangsdaten liegen in `./daten` (wird gesichert!).
+Der Server läuft im Container ohne root-Rechte; die Dateien in `./daten` gehören beim Start automatisch UID 1000.
 Beim ersten Aufruf legst du im Browser den ersten Benutzer an (Seite /setup); danach ist alles nur nach Anmeldung erreichbar. Die Benutzer liegen (Passwort als scrypt-Hash) in `daten/benutzer.json`. Hinter einem HTTPS-Proxy bitte `X-Forwarded-Proto` weiterreichen, dann wird das Cookie als `Secure` gesetzt.
 
 ## Drucke automatisch erkennen (Bambu Lab, z. B. P1S)
